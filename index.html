@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Phòng Luyện" />
+  <title>Phòng Luyện Thi Di Động — Toán, Văn, Anh HSA &amp; THPTQG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            hmBlue: '#0066B3',
+            hmDark: '#004C8C',
+            hmLight: '#EBF5FF',
+            hmOrange: '#F97316',
+            hmOrangeDark: '#EA580C',
+            hmBg: '#F3F6FA'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #E5ECF5;
+      color: #111827;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .app-shell {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: #F3F6FA;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 44, 92, 0.12);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    canvas.scratch-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background: #FFFFFF;
+    }
+    /* Dark Mode Overrides */
+    body.dark-mode {
+      background-color: #020617;
+      color: #F1F5F9;
+    }
+    body.dark-mode .app-shell {
+      background-color: #0F172A;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    }
+    body.dark-mode .bg-white {
+      background-color: #1E293B !important;
+      color: #F1F5F9;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-100 {
+      background-color: #0F172A !important;
+    }
+    body.dark-mode .bg-hmLight,
+    body.dark-mode .bg-hmLight\/70 {
+      background-color: #172554 !important;
+    }
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-200\/80,
+    body.dark-mode .border-slate-100,
+    body.dark-mode .border-blue-200,
+    body.dark-mode .border-blue-200\/80 {
+      border-color: #334155 !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #F8FAFC !important;
+    }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 {
+      color: #CBD5E1 !important;
+    }
+    body.dark-mode .text-slate-500,
+    body.dark-mode .text-slate-400 {
+      color: #94A3B8 !important;
+    }
+    body.dark-mode .text-hmDark {
+      color: #93C5FD !important;
+    }
+    body.dark-mode .text-hmBlue {
+      color: #60A5FA !important;
+    }
+    body.dark-mode input,
+    body.dark-mode textarea,
+    body.dark-mode select {
+      background-color: #0F172A !important;
+      color: #F8FAFC !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode .bg-emerald-50,
+    body.dark-mode .bg-emerald-50\/70 {
+      background-color: #064E3B !important;
+    }
+    body.dark-mode .text-emerald-900,
+    body.dark-mode .text-emerald-800,
+    body.dark-mode .text-emerald-700 {
+      color: #A7F3D0 !important;
+    }
+    body.dark-mode .bg-rose-50 {
+      background-color: #4C0519 !important;
+    }
+    body.dark-mode .text-rose-800,
+    body.dark-mode .text-rose-700 {
+      color: #FDA4AF !important;
+    }
+    body.dark-mode .bg-amber-50 {
+      background-color: #451A03 !important;
+    }
+    body.dark-mode .text-amber-800,
+    body.dark-mode .text-amber-700 {
+      color: #FDE68A !important;
+    }
+    /* Reading Font Scale */
+    .exam-text-lg .q-passage { font-size: 15.5px !important; line-height: 1.7 !important; }
+    .exam-text-lg .q-stem { font-size: 17px !important; }
+    .exam-text-lg .q-opt-text { font-size: 15.5px !important; }
+    .exam-text-xl .q-passage { font-size: 17.5px !important; line-height: 1.75 !important; }
+    .exam-text-xl .q-stem { font-size: 19px !important; }
+    .exam-text-xl .q-opt-text { font-size: 17px !important; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90%] max-w-[420px]"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN EXAM BANK (THPTQG 2026-2027, PAT HSA Toán-Văn-Anh, 240 Vocab)
+    // =========================================================================
+    const BUILTIN_EXAMS = [
+      {
+        id: 'thptqg-2026-01',
+        category: 'thptqg',
+        badge: 'THPTQG 2026–2027',
+        badgeColor: 'bg-blue-100 text-hmDark',
+        title: 'Đề luyện chuẩn cấu trúc mới — Số 01',
+        subtitle: 'Đọc điền tờ rơi, sắp xếp đoạn văn & đọc hiểu chủ đề AI – Môi trường',
+        durationSec: 18 * 60,
+        scaleMax: 10,
+        questions: [
+          {
+            id: 't1-q1',
+            section: 'Đọc điền Thông báo',
+            passageTitle: 'GREEN CAMPUS VOLUNTEER DAY',
+            passage: 'Join our annual Green Campus Day this Saturday! Students will work together to collect plastic waste and plant trees around the school yard. Everyone is welcome to (1) ______ in this meaningful event. All necessary gloves and tools will be provided (2) ______ charge. Participants who complete the 3-hour shift will receive a digital certificate to boost their (3) ______ profile.',
+            stem: 'Chọn từ phù hợp nhất cho chỗ trống (1):',
+            options: ['participate', 'attend', 'enroll', 'apply'],
+            answer: 0,
+            explain: 'Cấu trúc "participate in + event" = tham gia vào sự kiện. "Attend" không đi với giới từ "in"; "enroll in" dùng cho khóa học; "apply for" dùng cho công việc/học bổng.'
+          },
+          {
+            id: 't1-q2',
+            section: 'Đọc điền Thông báo',
+            passageTitle: 'GREEN CAMPUS VOLUNTEER DAY',
+            passage: 'Join our annual Green Campus Day this Saturday! Students will work together to collect plastic waste and plant trees around the school yard. Everyone is welcome to (1) ______ in this meaningful event. All necessary gloves and tools will be provided (2) ______ charge. Participants who complete the 3-hour shift will receive a digital certificate to boost their (3) ______ profile.',
+            stem: 'Chọn cụm từ phù hợp nhất cho chỗ trống (2):',
+            options: ['free of', 'out of', 'short of', 'full of'],
+            answer: 0,
+            explain: 'Cụm cố định "free of charge" = miễn phí (rất hay gặp trong bài đọc điền tờ rơi/thông báo THPTQG).'
+          },
+          {
+            id: 't1-q3',
+            section: 'Đọc điền Thông báo',
+            passageTitle: 'GREEN CAMPUS VOLUNTEER DAY',
+            passage: 'Join our annual Green Campus Day this Saturday! Students will work together to collect plastic waste and plant trees around the school yard. Everyone is welcome to (1) ______ in this meaningful event. All necessary gloves and tools will be provided (2) ______ charge. Participants who complete the 3-hour shift will receive a digital certificate to boost their (3) ______ profile.',
+            stem: 'Chọn từ phù hợp nhất cho chỗ trống (3):',
+            options: ['academic', 'redundant', 'monotonous', 'sedentary'],
+            answer: 0,
+            explain: '"Academic profile" = hồ sơ học tập (từ B1 chủ đề Giáo dục). Ba đáp án còn lại đều mang nghĩa tiêu cực (dư thừa, đơn điệu, ít vận động).'
+          },
+          {
+            id: 't1-q4',
+            section: 'Sắp xếp đoạn văn',
+            passage: 'a. Minh: I totally agree. However, we still need critical thinking to verify its answers.\nb. Lan: Have you tried using AI tools to summarize long reading passages?\nc. Lan: Yes! It saves so much time when reviewing for our mock exams.',
+            stem: 'Chọn thứ tự sắp xếp đoạn hội thoại hợp lý nhất:',
+            options: ['b – c – a', 'b – a – c', 'c – b – a', 'a – b – c'],
+            answer: 0,
+            explain: 'Câu mở đầu là câu hỏi của Lan (b), tiếp nối bằng ý bổ sung (c) và phản hồi đồng tình kèm lưu ý "However" của Minh (a) — trình tự tự nhiên nhất: b – c – a.'
+          },
+          {
+            id: 't1-q5',
+            section: 'Sắp xếp đoạn văn',
+            passage: 'a. Consequently, many residents suffer from severe air pollution and daily traffic congestion.\nb. Rapid urbanisation has transformed small towns into sprawling metropolises over the past decade.\nc. To address these challenges, city planners are investing heavily in affordable public transport.\nd. Nevertheless, this sudden growth has put enormous strain on existing infrastructure.',
+            stem: 'Chọn thứ tự sắp xếp đoạn văn mạch lạc nhất:',
+            options: ['b – d – a – c', 'b – a – d – c', 'd – b – a – c', 'b – c – d – a'],
+            answer: 0,
+            explain: 'Câu chủ đề giới thiệu đô thị hóa (b) → Từ nối chuyển ý "Nevertheless" nêu áp lực lên hạ tầng (d) → Hệ quả "Consequently" gây ô nhiễm và tắc đường (a) → Giải pháp "To address these challenges" (c).'
+          },
+          {
+            id: 't1-q6',
+            section: 'Đọc điền khuyết',
+            passageTitle: 'LIFELONG LEARNING IN THE DIGITAL AGE',
+            passage: 'In a job market reshaped by automation, a university degree is no longer a guarantee of lifelong employment. Workers who continuously upskill (6) ______. Moreover, online courses have made knowledge more accessible than ever, (7) ______.',
+            stem: 'Chọn vế câu hoàn chỉnh nhất cho chỗ trống (6):',
+            options: [
+              'are far more likely to remain competitive and adaptable',
+              'which makes them easily redundant in modern offices',
+              'having been prevented from acquiring new qualifications',
+              'despite the fact that they lack digital literacy'
+            ],
+            answer: 0,
+            explain: 'Chủ ngữ là "Workers who continuously upskill" nên cần động từ chính chia số nhiều ("are far more likely...") và nghĩa tích cực: dễ giữ lợi thế cạnh tranh và thích nghi.'
+          },
+          {
+            id: 't1-q7',
+            section: 'Đọc điền khuyết',
+            passageTitle: 'LIFELONG LEARNING IN THE DIGITAL AGE',
+            passage: 'In a job market reshaped by automation, a university degree is no longer a guarantee of lifelong employment. Workers who continuously upskill (6) ______. Moreover, online courses have made knowledge more accessible than ever, (7) ______.',
+            stem: 'Chọn vế câu hoàn chỉnh nhất cho chỗ trống (7):',
+            options: [
+              'enabling learners from remote areas to broaden their horizons',
+              'so that traditional schools are completely obsolete overnight',
+              'although tuition fees have risen to unprecedented levels',
+              'which prevents students from developing learner autonomy'
+            ],
+            answer: 0,
+            explain: 'Mệnh đề phân từ rút gọn "enabling learners..." chỉ kết quả tích cực trực tiếp của việc khóa học trực tuyến giúp tri thức dễ tiếp cận hơn.'
+          },
+          {
+            id: 't1-q8',
+            section: 'Đọc hiểu Tiếng Anh',
+            passageTitle: 'BEYOND GREENWASHING',
+            passage: 'As consumers grow increasingly aware of climate change, many corporations rush to advertise their products as "eco-friendly" or "sustainable." Yet environmental watchdogs warn that a significant portion of these claims amount to greenwashing—a marketing tactic designed to create a misleading impression of environmental responsibility. While genuine conservation efforts require costly changes to supply chains, greenwashing relies on vague labels and nature-themed packaging. Notwithstanding strict regulations in several countries, the practice remains ubiquitous, making it harder for shoppers to support truly ethical brands.',
+            stem: 'Theo đoạn văn, "greenwashing" được hiểu chính xác nhất là gì?',
+            options: [
+              'Chiêu trò tiếp thị tạo ấn tượng giả rằng sản phẩm thân thiện với môi trường',
+              'Quy trình tái chế rác thải nhựa bằng công nghệ sinh học tiên tiến',
+              'Chính sách thuế nghiêm ngặt nhằm giảm dấu chân carbon của doanh nghiệp',
+              'Phong trào người tiêu dùng tự trồng cây xanh tại khu đô thị'
+            ],
+            answer: 0,
+            explain: 'Đoạn văn định nghĩa rõ: "a marketing tactic designed to create a misleading impression of environmental responsibility" (chiêu trò marketing tạo ấn tượng sai lệch về trách nhiệm môi trường).'
+          },
+          {
+            id: 't1-q9',
+            section: 'Đọc hiểu Tiếng Anh',
+            passageTitle: 'BEYOND GREENWASHING',
+            passage: 'As consumers grow increasingly aware of climate change, many corporations rush to advertise their products as "eco-friendly" or "sustainable." Yet environmental watchdogs warn that a significant portion of these claims amount to greenwashing—a marketing tactic designed to create a misleading impression of environmental responsibility. While genuine conservation efforts require costly changes to supply chains, greenwashing relies on vague labels and nature-themed packaging. Notwithstanding strict regulations in several countries, the practice remains ubiquitous, making it harder for shoppers to support truly ethical brands.',
+            stem: 'Từ "ubiquitous" trong câu cuối GẦN NGHĨA nhất với từ nào?',
+            options: ['widespread', 'rare', 'irreversible', 'affordable'],
+            answer: 0,
+            explain: 'Từ C1 "ubiquitous" = phổ biến khắp nơi, đồng nghĩa với "widespread". Câu nói: Bất chấp quy định nghiêm ngặt, hành vi này vẫn xuất hiện tràn lan.'
+          },
+          {
+            id: 't1-q10',
+            section: 'Đọc hiểu Tiếng Anh',
+            passageTitle: 'BEYOND GREENWASHING',
+            passage: 'As consumers grow increasingly aware of climate change, many corporations rush to advertise their products as "eco-friendly" or "sustainable." Yet environmental watchdogs warn that a significant portion of these claims amount to greenwashing—a marketing tactic designed to create a misleading impression of environmental responsibility. While genuine conservation efforts require costly changes to supply chains, greenwashing relies on vague labels and nature-themed packaging. Notwithstanding strict regulations in several countries, the practice remains ubiquitous, making it harder for shoppers to support truly ethical brands.',
+            stem: 'Từ nối "Notwithstanding" ở đầu câu cuối thể hiện mối quan hệ ý nghĩa nào?',
+            options: [
+              'Nhượng bộ / Bất chấp (= Despite)',
+              'Nguyên nhân – kết quả (= Because of)',
+              'Bổ sung ý (= Moreover)',
+              'Mục đích (= In order to)'
+            ],
+            answer: 0,
+            explain: '"Notwithstanding" là từ nối C1 trang trọng đồng nghĩa với "Despite / In spite of" (bất chấp các quy định nghiêm ngặt).'
+          },
+          {
+            id: 't1-q11',
+            section: 'Đọc hiểu Tiếng Anh',
+            passageTitle: 'THE HIDDEN COST OF CONSTANT CONNECTIVITY',
+            passage: 'Smartphones and social media algorithms have revolutionised how teenagers communicate, offering instant access to global communities. However, researchers point out that excessive late-night scrolling can exacerbate sleep deprivation and heighten anxiety. In addition, spending hours in digital echo chambers—where users only encounter opinions mirroring their own—may gradually erode empathy and critical thinking. Rather than banning devices altogether, psychologists advocate setting clear screen-time boundaries to safeguard mental well-being.',
+            stem: 'Từ "exacerbate" trong đoạn văn có nghĩa là gì?',
+            options: [
+              'Làm trầm trọng thêm',
+              'Ngăn chặn hoàn toàn',
+              'Cải thiện đáng kể',
+              'Phát hiện ra nguyên nhân'
+            ],
+            answer: 0,
+            explain: 'Từ C1 "exacerbate" = làm tình trạng vốn đã xấu trở nên tồi tệ hơn (ở đây là làm trầm trọng thêm tình trạng thiếu ngủ - sleep deprivation).'
+          },
+          {
+            id: 't1-q12',
+            section: 'Đọc hiểu Tiếng Anh',
+            passageTitle: 'THE HIDDEN COST OF CONSTANT CONNECTIVITY',
+            passage: 'Smartphones and social media algorithms have revolutionised how teenagers communicate, offering instant access to global communities. However, researchers point out that excessive late-night scrolling can exacerbate sleep deprivation and heighten anxiety. In addition, spending hours in digital echo chambers—where users only encounter opinions mirroring their own—may gradually erode empathy and critical thinking. Rather than banning devices altogether, psychologists advocate setting clear screen-time boundaries to safeguard mental well-being.',
+            stem: 'Theo các nhà tâm lý học trong bài, giải pháp được khuyến nghị là gì?',
+            options: [
+              'Thiết lập giới hạn thời gian dùng màn hình rõ ràng thay vì cấm tuyệt đối',
+              'Cấm hoàn toàn thanh thiếu niên sử dụng điện thoại thông minh',
+              'Chỉ sử dụng mạng xã hội vào ban đêm để giảm lo âu',
+              'Tăng cường thuật toán lọc ý kiến giống mình trên mạng'
+            ],
+            answer: 0,
+            explain: 'Câu cuối nêu rõ: "Rather than banning devices altogether, psychologists advocate setting clear screen-time boundaries..." (paraphrase của đáp án đúng).'
+          }
+        ]
+      }      ,
+      {
+        id: 'thptqg-2026-02',
+        category: 'thptqg',
+        badge: 'THPTQG 2026–2027 • MỚI',
+        badgeColor: 'bg-blue-100 text-hmDark',
+        title: 'Đề luyện chuẩn cấu trúc mới — Số 02',
+        subtitle: 'Cập nhật v2.1: Đọc điền Du lịch sinh thái, Nghề nghiệp tương lai & Văn hóa',
+        durationSec: 15 * 60,
+        scaleMax: 10,
+        questions: [
+          {
+            id: 't2-q1',
+            section: 'Đọc điền Thông báo',
+            passageTitle: 'ECO-TREK HA GIANG EXPERIENCE',
+            passage: 'Discover unspoilt mountain landscapes while supporting local communities! Our 3-day itinerary allows travelers to (1) ______ themselves in ethnic minority traditions without harming the environment. All meals are prepared with organic ingredients, and 20% of tour (2) ______ goes directly toward preserving intangible cultural heritage.',
+            stem: 'Chọn động từ phù hợp nhất cho chỗ trống (1):',
+            options: ['immerse', 'deplete', 'erode', 'manipulate'],
+            answer: 0,
+            explain: 'Cấu trúc B2: "immerse oneself in + N" = đắm mình vào, trải nghiệm sâu sắc (văn hóa địa phương).'
+          },
+          {
+            id: 't2-q2',
+            section: 'Đọc điền Thông báo',
+            passageTitle: 'ECO-TREK HA GIANG EXPERIENCE',
+            passage: 'Discover unspoilt mountain landscapes while supporting local communities! Our 3-day itinerary allows travelers to (1) ______ themselves in ethnic minority traditions without harming the environment. All meals are prepared with organic ingredients, and 20% of tour (2) ______ goes directly toward preserving intangible cultural heritage.',
+            stem: 'Chọn danh từ phù hợp nhất cho chỗ trống (2):',
+            options: ['revenue', 'fatigue', 'congestion', 'disparity'],
+            answer: 0,
+            explain: '"tour revenue" = doanh thu từ tour du lịch (20% doanh thu được trích để bảo tồn di sản văn hóa phi vật thể).'
+          },
+          {
+            id: 't2-q3',
+            section: 'Sắp xếp đoạn văn',
+            passage: 'a. Therefore, employers increasingly value soft skills such as adaptability and empathy over rote memorisation.\nb. Automation is rapidly transforming the modern workplace, replacing many monotonous tasks.\nc. Graduates who combine technical competence with strong communication will enjoy the brightest career prospects.',
+            stem: 'Chọn thứ tự sắp xếp đoạn văn hợp lý nhất:',
+            options: ['b – a – c', 'a – b – c', 'c – b – a', 'b – c – a'],
+            answer: 0,
+            explain: 'Câu mở đầu nêu bối cảnh tự động hóa (b) → Từ nối "Therefore" nêu hệ quả về kỹ năng mềm (a) → Câu kết khẳng định triển vọng nghề nghiệp (c).'
+          },
+          {
+            id: 't2-q4',
+            section: 'Đọc hiểu Tiếng Anh',
+            passageTitle: 'THE RISE OF OVERTOURISM',
+            passage: 'While tourism brings lucrative income to historic cities, an uncontrolled influx of visitors can quickly turn picturesque streets into overcrowded corridors. Local residents often face rising housing costs as apartments are converted into short-term rentals. In response, several European destinations have introduced daily visitor caps and tourist taxes to promote responsible stewardship of their landmarks.',
+            stem: 'Theo đoạn văn, hệ quả tiêu cực mà cư dân địa phương phải đối mặt là gì?',
+            options: [
+              'Chi phí nhà ở tăng cao do căn hộ bị chuyển thành nơi cho khách du lịch thuê ngắn hạn',
+              'Thành phố lịch sử không còn thu được doanh thu từ du lịch',
+              'Khách du lịch bị cấm hoàn toàn không được tham quan các di tích châu Âu',
+              'Các tuyến đường trở nên vắng vẻ vào mùa cao điểm'
+            ],
+            answer: 0,
+            explain: 'Đoạn văn nêu rõ: "Local residents often face rising housing costs as apartments are converted into short-term rentals."'
+          },
+          {
+            id: 't2-q5',
+            section: 'Đọc hiểu Tiếng Anh',
+            passageTitle: 'THE RISE OF OVERTOURISM',
+            passage: 'While tourism brings lucrative income to historic cities, an uncontrolled influx of visitors can quickly turn picturesque streets into overcrowded corridors. Local residents often face rising housing costs as apartments are converted into short-term rentals. In response, several European destinations have introduced daily visitor caps and tourist taxes to promote responsible stewardship of their landmarks.',
+            stem: 'Từ "influx" trong câu đầu GẦN NGHĨA nhất với:',
+            options: ['massive arrival', 'sudden shortage', 'careful protection', 'gradual decline'],
+            answer: 0,
+            explain: 'Từ C1 "influx" = làn sóng đổ về ồ ạt (của du khách), gần nghĩa nhất với "massive arrival".'
+          },
+          {
+            id: 't2-q6',
+            section: 'Từ vựng A2–C1',
+            stem: 'Long-term stress can have a **detrimental** effect on both physical and mental well-being. Từ in đậm nghĩa là:',
+            options: ['gây hại nghiêm trọng', 'mang lại lợi ích lâu dài', 'không thể tránh khỏi', 'có thể tái tạo được'],
+            answer: 0,
+            explain: 'Từ C1 "detrimental" = có hại nghiêm trọng (= harmful / damaging).'
+          },
+          {
+            id: 't2-q7',
+            section: 'Từ vựng A2–C1',
+            stem: 'Because of budget cuts, several employees were made **redundant** last month.',
+            options: ['bị cho thôi việc do dư thừa nhân sự', 'được thăng chức lên quản lý', 'được tăng lương hậu hĩnh', 'tự nguyện xin làm việc từ xa'],
+            answer: 0,
+            explain: 'Cụm C1 kinh điển chủ đề Work: "be made redundant" = bị cắt giảm/mất việc do dư thừa nhân sự.'
+          },
+          {
+            id: 't2-q8',
+            section: 'Logic ngôn ngữ',
+            stem: 'The vaccination campaign was highly effective, ______ slightly delayed in remote provinces.',
+            options: ['albeit', 'despite', 'because of', 'therefore'],
+            answer: 0,
+            explain: '"albeit" (C1) = mặc dù, dùng rất gọn trước tính từ/phân từ ngắn ("albeit slightly delayed").'
+          }
+        ]
+      },
+      {
+        id: 'hsa-2026-01',
+        category: 'hsa',
+        badge: 'PAT HSA • ĐHQGHN',
+        badgeColor: 'bg-orange-100 text-hmOrangeDark',
+        title: 'Đề luyện Tiếng Anh HSA — Số 01',
+        subtitle: 'Câu đơn từ vựng, Phrasal Verbs, từ dễ nhầm lẫn & tư duy logic ngôn ngữ',
+        durationSec: 15 * 60,
+        scaleMax: 50,
+        questions: [
+          {
+            id: 'h1-q1',
+            section: 'Từ dễ nhầm lẫn HSA',
+            stem: 'Choosing a hybrid car is a more ______ decision in the long run because it consumes far less fuel.',
+            options: ['economical', 'economic', 'economy', 'economist'],
+            answer: 0,
+            explain: 'Cặp từ kinh điển hay bẫy trong HSA: "economical" = tiết kiệm (nhiên liệu, chi phí), còn "economic" = thuộc về nền kinh tế.'
+          },
+          {
+            id: 'h1-q2',
+            section: 'Phrasal Verbs HSA',
+            stem: 'The municipal council had to ______ the outdoor festival due to an unexpected tropical storm.',
+            options: ['call off', 'carry out', 'bring about', 'account for'],
+            answer: 0,
+            explain: '"call off" = hủy bỏ (= cancel). "carry out" = tiến hành; "bring about" = gây ra/mang lại; "account for" = chiếm tỷ lệ / giải thích cho.'
+          },
+          {
+            id: 'h1-q3',
+            section: 'Collocation HSA',
+            stem: 'Governments must ______ immediate measures to mitigate the irreversible effects of deforestation.',
+            options: ['implement', 'do', 'make', 'yield'],
+            answer: 0,
+            explain: 'Collocation chuẩn học thuật: "implement / take measures" = triển khai các biện pháp.'
+          },
+          {
+            id: 'h1-q4',
+            section: 'Từ dễ nhầm lẫn HSA',
+            stem: 'Her ______ advice helped the team avoid a costly mistake during the product launch.',
+            options: ['sensible', 'sensitive', 'sensational', 'sensory'],
+            answer: 0,
+            explain: '"sensible" = hợp lý, khôn ngoan, biết điều; khác với "sensitive" = nhạy cảm (dễ bị tổn thương hoặc phản ứng mạnh).'
+          },
+          {
+            id: 'h1-q5',
+            section: 'Đồng – Trái nghĩa HSA',
+            stem: 'Remote work has become a **catalyst** for rethinking traditional office layouts. Từ in đậm gần nghĩa nhất với:',
+            options: ['driving force', 'major obstacle', 'minor side effect', 'temporary trend'],
+            answer: 0,
+            explain: 'Từ C1 "catalyst" = chất xúc tác, động lực thúc đẩy sự thay đổi (= driving force).'
+          },
+          {
+            id: 'h1-q6',
+            section: 'Đồng – Trái nghĩa HSA',
+            stem: 'Despite its initial popularity, the outdated software soon became **obsolete**. Từ in đậm TRÁI NGHĨA nhất với:',
+            options: ['cutting-edge', 'redundant', 'monotonous', 'vulnerable'],
+            answer: 0,
+            explain: '"obsolete" = lỗi thời, không còn được dùng nữa. Trái nghĩa là "cutting-edge" = tiên tiến, hiện đại bậc nhất.'
+          },
+          {
+            id: 'h1-q7',
+            section: 'Logic ngôn ngữ HSA',
+            stem: 'Chọn câu có nghĩa gần nhất với: "Had the city invested in metro lines earlier, traffic congestion would not be so severe today."',
+            options: [
+              'Because the city did not invest in metro lines earlier, traffic congestion is severe today.',
+              'The city invested in metro lines early, yet traffic congestion remains severe.',
+              'Traffic congestion was severe in the past, so the city has built metro lines now.',
+              'Unless the city invests in metro lines, traffic will remain smooth.'
+            ],
+            answer: 0,
+            explain: 'Đảo ngữ câu điều kiện hỗn hợp (loại 3 – loại 2): sự thật là thành phố đã không đầu tư tàu điện sớm (quá khứ) nên hiện tại kẹt xe rất nặng.'
+          },
+          {
+            id: 'h1-q8',
+            section: 'Logic ngôn ngữ HSA',
+            stem: 'Chọn cách kết hợp chính xác nhất hai câu sau: "The new solar panels are expensive to install. Nevertheless, they significantly lower household electricity bills."',
+            options: [
+              'Albeit expensive to install, the new solar panels significantly lower household electricity bills.',
+              'Because they are expensive to install, the new solar panels lower electricity bills.',
+              'The new solar panels lower electricity bills, resulting in expensive installation.',
+              'Not only are the solar panels cheap, but they also lower electricity bills.'
+            ],
+            answer: 0,
+            explain: '"Albeit + adj" = mặc dù (tốn kém khi lắp đặt), diễn đạt gọn và chính xác quan hệ nhượng bộ của "Nevertheless".'
+          },
+          {
+            id: 'h1-q9',
+            section: 'Đọc hiểu Tiếng Anh',
+            passageTitle: 'THE PARADOX OF CHOICE',
+            passage: 'Psychologists have observed that while having options empowers consumers, an overwhelming number of choices often triggers decision fatigue. In a classic supermarket experiment, shoppers confronted with 24 varieties of jam were far less likely to make a purchase than those offered only 6. Researchers conclude that simplifying choices can actually enhance customer satisfaction rather than restrict freedom.',
+            stem: 'Kết luận chính của thí nghiệm siêu thị trong đoạn văn là gì?',
+            options: [
+              'Quá nhiều lựa chọn có thể gây mệt mỏi khi quyết định và làm giảm tỷ lệ mua hàng',
+              'Khách hàng luôn hài lòng hơn khi cửa hàng trưng bày ít nhất 24 loại sản phẩm',
+              'Việc giảm số lượng lựa chọn làm hạn chế nghiêm trọng quyền tự do của người mua',
+              'Người tiêu dùng thích mua mứt ở siêu thị lớn hơn cửa hàng nhỏ'
+            ],
+            answer: 0,
+            explain: 'Thí nghiệm cho thấy nhóm gặp 24 loại mứt ít mua hơn hẳn nhóm gặp 6 loại do "decision fatigue" (mệt mỏi vì phải lựa chọn).'
+          },
+          {
+            id: 'h1-q10',
+            section: 'Đọc hiểu Tiếng Anh',
+            passageTitle: 'THE PARADOX OF CHOICE',
+            passage: 'Psychologists have observed that while having options empowers consumers, an overwhelming number of choices often triggers decision fatigue. In a classic supermarket experiment, shoppers confronted with 24 varieties of jam were far less likely to make a purchase than those offered only 6. Researchers conclude that simplifying choices can actually enhance customer satisfaction rather than restrict freedom.',
+            stem: 'Cụm từ "triggers" trong câu đầu có thể thay thế tốt nhất bằng:',
+            options: ['leads to', 'stems from', 'alleviates', 'prevents'],
+            answer: 0,
+            explain: '"trigger" = kích hoạt, gây ra (= lead to / cause). Lưu ý "stem from" ngược chiều (bắt nguồn từ).'
+          }
+        ]
+      },
+      {
+        id: 'vocab-240-01',
+        category: 'vocab',
+        badge: 'TỪ VỰNG A2–C1',
+        badgeColor: 'bg-teal-100 text-teal-800',
+        title: 'Mini Test 240 Từ Vựng Dịch Đề',
+        subtitle: 'Kiểm tra nhanh phản xạ nghĩa ngữ cảnh 10 chủ đề THPTQG (B1–C1)',
+        durationSec: 10 * 60,
+        scaleMax: 10,
+        questions: [
+          {
+            id: 'v1-q1',
+            section: 'Từ vựng A2–C1',
+            stem: 'Schools are moving away from **rote learning** toward project-based classes. Cụm in đậm nghĩa là:',
+            options: ['học vẹt, học thuộc máy móc', 'học tập suốt đời', 'tư duy phản biện', 'tính tự chủ trong học tập'],
+            answer: 0,
+            explain: '"rote learning" (C1) = học vẹt, ghi nhớ máy móc không hiểu bản chất.'
+          },
+          {
+            id: 'v1-q2',
+            section: 'Từ vựng A2–C1',
+            stem: 'Overfishing will eventually **deplete** marine resources if no quotas are enforced. Từ in đậm nghĩa là:',
+            options: ['làm cạn kiệt', 'bảo tồn lâu dài', 'phân hủy sinh học', 'tái tạo lại'],
+            answer: 0,
+            explain: '"deplete" (C1) = làm cạn kiệt (tài nguyên, năng lượng).'
+          },
+          {
+            id: 'v1-q3',
+            section: 'Từ vựng A2–C1',
+            stem: 'Many graduates are drawn to software engineering because it offers a **lucrative** starting salary.',
+            options: ['thu nhập cao, sinh lời tốt', 'đơn điệu, lặp đi lặp lại', 'linh hoạt giờ giấc', 'dư thừa nhân sự'],
+            answer: 0,
+            explain: '"lucrative" (C1) = sinh lời cao, mang lại thu nhập hậu hĩnh.'
+          },
+          {
+            id: 'v1-q4',
+            section: 'Từ vựng A2–C1',
+            stem: 'A **sedentary** lifestyle increases the risk of obesity and heart disease.',
+            options: ['ít vận động, ngồi nhiều', 'cân bằng dinh dưỡng', 'mãn tính kéo dài', 'dễ phục hồi tinh thần'],
+            answer: 0,
+            explain: '"sedentary" (B2) = ít vận động (thường đi trong cụm "sedentary lifestyle").'
+          },
+          {
+            id: 'v1-q5',
+            section: 'Từ vựng A2–C1',
+            stem: 'Global media can sometimes accelerate cultural **assimilation** among younger generations.',
+            options: ['sự đồng hóa văn hóa', 'sự đa dạng văn hóa', 'di sản phi vật thể', 'sự trùng tu di tích'],
+            answer: 0,
+            explain: '"assimilation" (C1) = sự đồng hóa (hòa tan bản sắc riêng vào văn hóa khác).'
+          },
+          {
+            id: 'v1-q6',
+            section: 'Từ vựng A2–C1',
+            stem: 'Community centers play a vital role in strengthening social **cohesion**.',
+            options: ['sự gắn kết cộng đồng', 'sự chênh lệch giàu nghèo', 'sự kỳ thị xã hội', 'sự phân biệt đối xử'],
+            answer: 0,
+            explain: '"social cohesion" (C1) = sự gắn kết xã hội.'
+          },
+          {
+            id: 'v1-q7',
+            section: 'Từ vựng A2–C1',
+            stem: 'Travelers seeking **unspoilt** beaches often avoid major resort cities.',
+            options: ['hoang sơ, chưa bị tàn phá', 'bị thương mại hóa nặng', 'quá tải khách du lịch', 'có tính thời vụ cao'],
+            answer: 0,
+            explain: '"unspoilt" (C1) = nguyên sơ, chưa bị tác động hay phá hủy bởi du lịch đại trà.'
+          },
+          {
+            id: 'v1-q8',
+            section: 'Từ vựng A2–C1',
+            stem: 'Many urban housing problems **stem from** rapid rural-to-urban migration.',
+            options: ['bắt nguồn từ', 'dẫn đến kết quả là', 'làm giảm nhẹ', 'đặt lên hàng đầu'],
+            answer: 0,
+            explain: '"stem from" (B2) = bắt nguồn từ, xuất phát từ (= result from / originate from).'
+          },
+          {
+            id: 'v1-q9',
+            section: 'Từ vựng A2–C1',
+            stem: 'Regular exercise can **alleviate** symptoms of stress and fatigue.',
+            options: ['làm dịu bớt, giảm nhẹ', 'làm trầm trọng thêm', 'gây hại nghiêm trọng', 'làm thiếu hụt'],
+            answer: 0,
+            explain: '"alleviate" (C1) = làm giảm nhẹ, xoa dịu (cơn đau, căng thẳng, triệu chứng).'
+          },
+          {
+            id: 'v1-q10',
+            section: 'Từ vựng A2–C1',
+            stem: 'Protecting student privacy online is of **paramount** importance.',
+            options: ['tối quan trọng, hàng đầu', 'không thể tránh khỏi', 'chưa từng có tiền lệ', 'có thể thương lượng'],
+            answer: 0,
+            explain: 'Cụm C1 hay gặp trong bài đọc: "of paramount importance" = vô cùng quan trọng, đặt lên hàng đầu.'
+          }
+        ]
+      },
+      {
+        id: 'hsa-toan-01',
+        category: 'hsa-toan',
+        badge: 'HSA TOÁN • ĐỊNH LƯỢNG',
+        badgeColor: 'bg-indigo-100 text-indigo-800',
+        title: 'Đề Toán học & Xử lý số liệu HSA — Số 01',
+        subtitle: 'Chuẩn form PAT HOCMAI & Empire Team: 10 câu trắc nghiệm + 2 câu Điền đáp án số',
+        durationSec: 20 * 60,
+        scaleMax: 50,
+        questions: [
+          {
+            id: 'm1-q1',
+            section: 'Hàm số & Đạo hàm',
+            stem: 'Giá trị cực tiểu của hàm số y = x³ − 3x² + 2 bằng bao nhiêu?',
+            options: ['−2', '2', '0', '−4'],
+            answer: 0,
+            explain: 'Ta có y′ = 3x² − 6x = 0 ⇔ x = 0 hoặc x = 2. Qua x = 2, y′ đổi dấu từ âm sang dương nên hàm đạt cực tiểu tại x = 2 với y(2) = 8 − 12 + 2 = −2.'
+          },
+          {
+            id: 'm1-q2',
+            section: 'Tích phân',
+            stem: 'Giá trị của tích phân I = ∫₀² (3x² + 2x) dx bằng:',
+            options: ['12', '10', '8', '16'],
+            answer: 0,
+            explain: 'Nguyên hàm của (3x² + 2x) là x³ + x². Thay cận từ 0 đến 2: (2³ + 2²) − 0 = 8 + 4 = 12.'
+          },
+          {
+            id: 'm1-q3',
+            section: 'Xác suất – Tổ hợp',
+            stem: 'Một hộp có 5 bi đỏ và 4 bi xanh. Chọn ngẫu nhiên đồng thời 2 bi. Xác suất để 2 bi lấy ra cùng màu là:',
+            options: ['4/9', '5/9', '5/18', '1/3'],
+            answer: 0,
+            explain: 'Không gian mẫu n(Ω) = C(9,2) = 36. Số cách chọn 2 bi cùng màu: C(5,2) + C(4,2) = 10 + 6 = 16. Xác suất P = 16/36 = 4/9.'
+          },
+          {
+            id: 'm1-q4',
+            section: 'Mũ – Logarit',
+            stem: 'Nghiệm của phương trình log₂(x − 1) = 3 là:',
+            options: ['x = 9', 'x = 7', 'x = 10', 'x = 5'],
+            answer: 0,
+            explain: 'Điều kiện x > 1. Phương trình tương đương x − 1 = 2³ = 8 ⇔ x = 9 (thỏa mãn điều kiện).'
+          },
+          {
+            id: 'm1-q5',
+            section: 'Hình học không gian',
+            stem: 'Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 3, cạnh bên SA vuông góc với đáy và SA = 4. Thể tích khối chóp S.ABCD bằng:',
+            options: ['12', '36', '18', '9'],
+            answer: 0,
+            explain: 'Diện tích đáy S_ABCD = 3² = 9. Thể tích V = (1/3) · S_đáy · h = (1/3) · 9 · 4 = 12.'
+          },
+          {
+            id: 'm1-q6',
+            section: 'Tọa độ Oxyz',
+            stem: 'Trong không gian Oxyz, khoảng cách từ điểm M(1; −2; 3) đến mặt phẳng (P): 2x − 2y + z − 6 = 0 bằng:',
+            options: ['1', '3', '2', '5/3'],
+            answer: 0,
+            explain: 'Áp dụng công thức khoảng cách: d(M,(P)) = |2·1 − 2·(−2) + 3 − 6| / √(2² + (−2)² + 1²) = |2 + 4 + 3 − 6| / 3 = 3/3 = 1.'
+          },
+          {
+            id: 'm1-q7',
+            section: 'Dãy số',
+            stem: 'Cho cấp số cộng (uₙ) có u₁ = 3 và công sai d = 4. Tổng 10 số hạng đầu tiên S₁₀ bằng:',
+            options: ['210', '190', '220', '180'],
+            answer: 0,
+            explain: 'S₁₀ = (10/2) · [2u₁ + (10 − 1)d] = 5 · (6 + 36) = 5 · 42 = 210.'
+          },
+          {
+            id: 'm1-q8',
+            section: 'Xử lý số liệu',
+            passageTitle: 'BẢNG DOANH THU 4 QUÝ NĂM 2026 (ĐƠN VỊ: TỶ ĐỒNG)',
+            passage: 'Quý I: 120 tỷ đồng | Quý II: 150 tỷ đồng | Quý III: 180 tỷ đồng | Quý IV: 210 tỷ đồng.',
+            stem: 'So với Quý I, doanh thu Quý IV của doanh nghiệp đã tăng bao nhiêu phần trăm?',
+            options: ['75%', '65%', '90%', '42,9%'],
+            answer: 0,
+            explain: 'Tỷ lệ tăng trưởng = (210 − 120) / 120 × 100% = 90 / 120 × 100% = 75%.'
+          },
+          {
+            id: 'm1-q9',
+            section: 'Vectơ Oxy',
+            stem: 'Trong mặt phẳng Oxy, cho hai vectơ a = (2; −1) và b = (3; 6). Góc giữa hai vectơ a và b bằng:',
+            options: ['90°', '60°', '45°', '120°'],
+            answer: 0,
+            explain: 'Tích vô hướng a · b = 2·3 + (−1)·6 = 6 − 6 = 0 ⇒ hai vectơ vuông góc với nhau, góc bằng 90°.'
+          },
+          {
+            id: 'm1-q10',
+            section: 'Hàm số & Đạo hàm',
+            stem: 'Lợi nhuận (triệu đồng) khi bán x sản phẩm của một xưởng được mô hình hóa bởi P(x) = −x² + 40x − 150 (x > 0). Lợi nhuận lớn nhất xưởng có thể đạt được là:',
+            options: ['250 triệu đồng', '200 triệu đồng', '400 triệu đồng', '350 triệu đồng'],
+            answer: 0,
+            explain: 'P′(x) = −2x + 40 = 0 ⇔ x = 20. Do hệ số a = −1 < 0, hàm đạt cực đại tại x = 20 với P(20) = −400 + 800 − 150 = 250 triệu đồng.'
+          },
+          {
+            id: 'm1-q11',
+            type: 'short',
+            section: 'Điền đáp án số (HSA)',
+            stem: 'Cho khối lập phương có độ dài cạnh bằng 3. Nhập thể tích của khối lập phương đó:',
+            answerText: '27',
+            explain: 'Thể tích khối lập phương cạnh a = 3 là V = a³ = 3³ = 27.'
+          },
+          {
+            id: 'm1-q12',
+            type: 'short',
+            section: 'Điền đáp án số (HSA)',
+            stem: 'Có bao nhiêu số nguyên dương x thỏa mãn bất phương trình 2x − 7 ≤ 3? (Nhập một số nguyên)',
+            answerText: '5',
+            explain: 'Ta có 2x − 7 ≤ 3 ⇔ 2x ≤ 10 ⇔ x ≤ 5. Vì x nguyên dương nên x ∈ {1; 2; 3; 4; 5}, tức là có đúng 5 giá trị.'
+          }
+        ]
+      },
+      {
+        id: 'hsa-van-01',
+        category: 'hsa-van',
+        badge: 'HSA VĂN • ĐỊNH TÍNH',
+        badgeColor: 'bg-purple-100 text-purple-800',
+        title: 'Đề Ngôn ngữ – Văn học HSA — Số 01',
+        subtitle: 'Chuẩn form Empire Team & PAT HOCMAI: Từ khác nhóm, Điền từ, Sửa lỗi & Đọc hiểu Định tính',
+        durationSec: 15 * 60,
+        scaleMax: 50,
+        questions: [
+          {
+            id: 'l1-q1',
+            section: 'Từ khác nhóm HSA',
+            stem: 'Chọn một từ/cụm từ mà nghĩa của nó KHÔNG cùng nhóm với các từ còn lại:',
+            options: ['kiên định', 'bấp bênh', 'chông chênh', 'bất ổn'],
+            answer: 0,
+            explain: '"Bấp bênh", "chông chênh", "bất ổn" đều chỉ trạng thái thiếu vững chắc, dễ thay đổi. Riêng "kiên định" mang nghĩa vững vàng, không lay chuyển.'
+          },
+          {
+            id: 'l1-q2',
+            section: 'Từ khác nhóm HSA',
+            stem: 'Chọn một từ Hán – Việt KHÔNG cùng trường nghĩa với các từ còn lại:',
+            options: ['đồng cảm', 'bàng quan', 'thờ ơ', 'vô cảm'],
+            answer: 0,
+            explain: '"Bàng quan", "thờ ơ", "vô cảm" đều chỉ thái độ lạnh nhạt, đứng ngoài cuộc; còn "đồng cảm" là sự chia sẻ, thấu hiểu cảm xúc người khác.'
+          },
+          {
+            id: 'l1-q3',
+            section: 'Điền từ Tiếng Việt',
+            stem: 'Chọn cặp từ thích hợp nhất điền vào chỗ trống: "Trí tuệ nhân tạo vừa là ______ giúp tối ưu năng suất lao động, vừa đặt ra ______ không nhỏ về đạo đức dữ liệu."',
+            options: ['động lực / thách thức', 'rào cản / cơ hội', 'hệ quả / nguyên nhân', 'nguy cơ / lợi thế'],
+            answer: 0,
+            explain: 'Vế trước nói về tác động tích cực ("tối ưu năng suất") → cần "động lực"; vế sau nói về vấn đề khó khăn ("đạo đức dữ liệu") → cần "thách thức".'
+          },
+          {
+            id: 'l1-q4',
+            section: 'Sửa lỗi câu HSA',
+            stem: 'Câu sau mắc lỗi diễn đạt nào? "Qua tác phẩm Tắt đèn đã phản ánh sâu sắc nỗi thống khổ của người nông dân trước Cách mạng tháng Tám."',
+            options: [
+              'Thiếu chủ ngữ do dùng thừa quan hệ từ "Qua"',
+              'Sai chính tả từ Hán – Việt',
+              'Dùng sai dấu câu kết thúc',
+              'Mắc lỗi lặp từ không cần thiết'
+            ],
+            answer: 0,
+            explain: '"Qua tác phẩm Tắt đèn" là trạng ngữ, nên cụm "đã phản ánh..." bị thiếu chủ ngữ. Sửa bằng cách bỏ từ "Qua" hoặc thêm chủ ngữ "tác giả Ngô Tất Tố".'
+          },
+          {
+            id: 'l1-q5',
+            section: 'Tu từ & Phong cách',
+            stem: 'Trong hai câu thơ của Tố Hữu: "Áo chàm đưa buổi phân li / Cầm tay nhau biết nói gì hôm nay", hình ảnh "Áo chàm" sử dụng biện pháp tu từ nào?',
+            options: ['Hoán dụ', 'Ẩn dụ', 'So sánh', 'Nói quá'],
+            answer: 0,
+            explain: '"Áo chàm" là trang phục đặc trưng của đồng bào Việt Bắc, được dùng để gọi tên người dân Việt Bắc → biện pháp hoán dụ (lấy dấu hiệu của sự vật để gọi sự vật).'
+          },
+          {
+            id: 'l1-q6',
+            section: 'Tu từ & Phong cách',
+            stem: 'Văn bản Luật Giáo dục hoặc Thông tư ban hành Quy chế thi tốt nghiệp THPT của Bộ GD&ĐT thuộc phong cách ngôn ngữ nào?',
+            options: ['Hành chính', 'Chính luận', 'Khoa học', 'Báo chí'],
+            answer: 0,
+            explain: 'Các văn bản quy phạm pháp luật, thông tư, nghị định, quy chế mang tính khuôn mẫu, chính xác và hiệu lực pháp lý thuộc phong cách ngôn ngữ hành chính.'
+          },
+          {
+            id: 'l1-q7',
+            section: 'Đọc hiểu Định tính',
+            passageTitle: 'VĂN HÓA ĐỌC TRONG KỶ NGUYÊN VIDEO NGẮN',
+            passage: 'Sự bùng nổ của các nền tảng video ngắn giúp thông tin lan truyền với tốc độ chưa từng có, nhưng đồng thời rèn cho não bộ thói quen tìm kiếm khoái cảm tức thì trong vài chục giây. Khi khả năng tập trung bị phân mảnh, việc đọc một cuốn sách dày hay theo dõi một lập luận khoa học nhiều tầng trở nên nặng nề hơn với nhiều người trẻ. Tuy vậy, giải pháp không nằm ở việc bài trừ công nghệ, mà ở việc chủ động thiết lập những "khoảng lặng số" mỗi ngày để duy trì thói quen đọc sâu và tư duy phản biện.',
+            stem: 'Ý chính của đoạn trích trên là gì?',
+            options: [
+              'Video ngắn làm giảm khả năng tập trung sâu, nên người trẻ cần chủ động tạo khoảng lặng số để giữ thói quen đọc sách',
+              'Cần cấm hoàn toàn các nền tảng video ngắn để bảo vệ văn hóa đọc truyền thống',
+              'Đọc sách giấy hoàn toàn không còn phù hợp với tốc độ lan truyền thông tin hiện nay',
+              'Công nghệ số giúp người trẻ tăng cường khả năng đọc các công trình khoa học dày'
+            ],
+            answer: 0,
+            explain: 'Đoạn văn nêu tác động hai mặt của video ngắn (làm phân mảnh sự tập trung) và chốt giải pháp ở câu cuối: thiết lập "khoảng lặng số" để duy trì đọc sâu.'
+          },
+          {
+            id: 'l1-q8',
+            section: 'Đọc hiểu Định tính',
+            passageTitle: 'VĂN HÓA ĐỌC TRONG KỶ NGUYÊN VIDEO NGẮN',
+            passage: 'Sự bùng nổ của các nền tảng video ngắn giúp thông tin lan truyền với tốc độ chưa từng có, nhưng đồng thời rèn cho não bộ thói quen tìm kiếm khoái cảm tức thì trong vài chục giây. Khi khả năng tập trung bị phân mảnh, việc đọc một cuốn sách dày hay theo dõi một lập luận khoa học nhiều tầng trở nên nặng nề hơn với nhiều người trẻ. Tuy vậy, giải pháp không nằm ở việc bài trừ công nghệ, mà ở việc chủ động thiết lập những "khoảng lặng số" mỗi ngày để duy trì thói quen đọc sâu và tư duy phản biện.',
+            stem: 'Cụm từ "khoảng lặng số" trong đoạn trích được hiểu là gì?',
+            options: [
+              'Khoảng thời gian chủ động tạm rời màn hình và mạng xã hội để tập trung đọc, suy ngẫm',
+              'Lỗi mất kết nối Internet tại các khu vực vùng sâu vùng xa',
+              'Thời điểm các nền tảng video ngắn tạm ngừng hoạt động để bảo trì',
+              'Không gian thư viện không có sách giấy mà chỉ lưu trữ sách điện tử'
+            ],
+            answer: 0,
+            explain: 'Đặt trong mạch câu cuối, "khoảng lặng số" là khoảng thời gian tạm tách khỏi thiết bị số để não bộ nghỉ ngơi và rèn đọc sâu, tư duy phản biện.'
+          },
+          {
+            id: 'l1-q9',
+            section: 'Đọc hiểu Định tính',
+            passageTitle: 'VĂN HÓA ĐỌC TRONG KỶ NGUYÊN VIDEO NGẮN',
+            passage: 'Sự bùng nổ của các nền tảng video ngắn giúp thông tin lan truyền với tốc độ chưa từng có, nhưng đồng thời rèn cho não bộ thói quen tìm kiếm khoái cảm tức thì trong vài chục giây. Khi khả năng tập trung bị phân mảnh, việc đọc một cuốn sách dày hay theo dõi một lập luận khoa học nhiều tầng trở nên nặng nề hơn với nhiều người trẻ. Tuy vậy, giải pháp không nằm ở việc bài trừ công nghệ, mà ở việc chủ động thiết lập những "khoảng lặng số" mỗi ngày để duy trì thói quen đọc sâu và tư duy phản biện.',
+            stem: 'Thái độ của tác giả đối với công nghệ và video ngắn trong đoạn trích là gì?',
+            options: [
+              'Khách quan, tỉnh táo: chỉ ra hạn chế nhưng không cực đoan bài trừ công nghệ',
+              'Phủ định hoàn toàn mọi giá trị của các nền tảng số hiện đại',
+              'Ca ngợi tuyệt đối việc tiếp nhận tri thức qua video vài chục giây',
+              'Thờ ơ, không đưa ra bất kỳ giải pháp nào cho người trẻ'
+            ],
+            answer: 0,
+            explain: 'Tác giả vừa ghi nhận ưu điểm ("lan truyền tốc độ chưa từng có"), vừa cảnh báo mặt trái, đồng thời khẳng định "không nằm ở việc bài trừ công nghệ".'
+          },
+          {
+            id: 'l1-q10',
+            section: 'Đọc hiểu Định tính',
+            passageTitle: 'TRÍCH "ĐẤT NƯỚC" — NGUYỄN KHOA ĐIỀM',
+            passage: 'Họ giữ và truyền cho ta hạt lúa ta trồng\nHọ chuyền lửa qua mỗi nhà, từ hòn than qua con cúi\nHọ truyền giọng điệu mình cho con tập nói\nHọ gánh theo tên xã, tên làng trong mỗi chuyến di dân',
+            stem: 'Biện pháp điệp cấu trúc "Họ..." kết hợp liệt kê trong 4 dòng thơ trên nhằm nhấn mạnh điều gì?',
+            options: [
+              'Vai trò bền bỉ, thầm lặng của nhân dân trong việc gìn giữ và truyền nối các giá trị văn hóa – đời sống của Đất Nước',
+              'Cuộc sống du mục bấp bênh, thiếu ổn định của cư dân thời cổ đại',
+              'Công lao riêng biệt của các triều đại phong kiến trong lịch sử dựng nước',
+              'Sự phát triển mạnh mẽ của kỹ thuật canh tác nông nghiệp hiện đại'
+            ],
+            answer: 0,
+            explain: 'Điệp từ "Họ" (chỉ những con người bình dị, vô danh) đi kèm chuỗi động từ "giữ", "truyền", "chuyền", "gánh" làm nổi bật tư tưởng "Đất Nước của Nhân dân".'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & STORAGE
+    // =========================================================================
+    // Permanent storage key: never changes across future app versions
+    const STORAGE_KEY = 'hm_mobile_exam_data';
+    const LEGACY_KEYS = ['hm_mobile_exam_state_v2', 'hm_mobile_exam_state_v1'];
+
+    function loadPersisted() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const legacy = localStorage.getItem(k);
+            if (legacy) {
+              raw = legacy;
+              try { localStorage.setItem(STORAGE_KEY, legacy); } catch (e) {}
+              break;
+            }
+          }
+        }
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            history: Array.isArray(parsed.history) ? parsed.history : [],
+            wrongBank: Array.isArray(parsed.wrongBank) ? parsed.wrongBank : [],
+            customExams: Array.isArray(parsed.customExams) ? parsed.customExams : [],
+            sectionStats: parsed.sectionStats && typeof parsed.sectionStats === 'object' ? parsed.sectionStats : {},
+            darkMode: Boolean(parsed.darkMode),
+            fontScale: parsed.fontScale || 'md',
+            autoAdvance: Boolean(parsed.autoAdvance),
+            dailyGoal: Number(parsed.dailyGoal) > 0 ? Number(parsed.dailyGoal) : 20,
+            targetExamName: parsed.targetExamName || 'THPTQG 2027',
+            targetExamDate: parsed.targetExamDate || '2027-06-26',
+            dailyLog: parsed.dailyLog && typeof parsed.dailyLog === 'object' ? parsed.dailyLog : {}
+          };
+        }
+      } catch (e) {}
+      return {
+        history: [], wrongBank: [], customExams: [], sectionStats: {},
+        darkMode: false, fontScale: 'md', autoAdvance: false,
+        dailyGoal: 20, targetExamName: 'THPTQG 2027', targetExamDate: '2027-06-26', dailyLog: {}
+      };
+    }
+
+    function savePersisted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          history: state.history,
+          wrongBank: state.wrongBank,
+          customExams: state.customExams,
+          sectionStats: state.sectionStats,
+          darkMode: state.darkMode,
+          fontScale: state.fontScale,
+          autoAdvance: state.autoAdvance,
+          dailyGoal: state.dailyGoal,
+          targetExamName: state.targetExamName,
+          targetExamDate: state.targetExamDate,
+          schemaVersion: 3,
+          dailyLog: state.dailyLog
+        }));
+      } catch (e) {}
+    }
+
+    function buildBackupPayload() {
+      return {
+        schemaVersion: 3,
+        exportedAt: new Date().toISOString(),
+        history: state.history,
+        wrongBank: state.wrongBank,
+        customExams: state.customExams,
+        sectionStats: state.sectionStats,
+        dailyGoal: state.dailyGoal,
+        targetExamName: state.targetExamName,
+        targetExamDate: state.targetExamDate,
+        dailyLog: state.dailyLog
+      };
+    }
+
+    function encodeSyncCode(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return 'HM-SYNC:' + btoa(bin);
+    }
+
+    function decodeSyncCode(str) {
+      const trimmed = String(str || '').trim();
+      if (trimmed.startsWith('{')) return JSON.parse(trimmed);
+      const b64 = trimmed.startsWith('HM-SYNC:') ? trimmed.slice(8).trim() : trimmed;
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+
+    function mergeImportedData(data) {
+      if (!data || typeof data !== 'object') throw new Error('Invalid');
+      // Smart merge history (dedupe by attemptId)
+      if (Array.isArray(data.history)) {
+        const map = new Map(state.history.map(h => [h.attemptId, h]));
+        data.history.forEach(h => { if (h && h.attemptId) map.set(h.attemptId, h); });
+        state.history = Array.from(map.values()).sort((a, b) => b.attemptId - a.attemptId).slice(0, 40);
+      }
+      // Smart merge wrongBank (dedupe by question id)
+      if (Array.isArray(data.wrongBank)) {
+        const map = new Map(state.wrongBank.map(q => [q.id, q]));
+        data.wrongBank.forEach(q => { if (q && q.id) map.set(q.id, q); });
+        state.wrongBank = Array.from(map.values());
+      }
+      // Smart merge customExams (dedupe by exam id)
+      if (Array.isArray(data.customExams)) {
+        const map = new Map(state.customExams.map(e => [e.id, e]));
+        data.customExams.forEach(e => { if (e && e.id) map.set(e.id, e); });
+        state.customExams = Array.from(map.values());
+      }
+      // Smart merge sectionStats (keep higher total per section)
+      if (data.sectionStats && typeof data.sectionStats === 'object') {
+        Object.entries(data.sectionStats).forEach(([sec, val]) => {
+          if (!val || typeof val.total !== 'number') return;
+          const cur = state.sectionStats[sec];
+          if (!cur || val.total > cur.total) state.sectionStats[sec] = { correct: val.correct || 0, total: val.total };
+        });
+      }
+      // Smart merge dailyLog (keep max questions per day)
+      if (data.dailyLog && typeof data.dailyLog === 'object') {
+        Object.entries(data.dailyLog).forEach(([day, cnt]) => {
+          state.dailyLog[day] = Math.max(Number(state.dailyLog[day] || 0), Number(cnt || 0));
+        });
+      }
+      if (Number(data.dailyGoal) > 0) state.dailyGoal = Number(data.dailyGoal);
+      if (data.targetExamName) state.targetExamName = data.targetExamName;
+      if (data.targetExamDate) state.targetExamDate = data.targetExamDate;
+      savePersisted();
+    }
+
+    const persisted = loadPersisted();
+
+    const state = {
+      view: 'home', // 'home' | 'exam' | 'result'
+      homeTab: 'exams', // 'exams' | 'import' | 'history' | 'mistakes'
+      filterCat: 'all',
+      shuffleOptions: true,
+      examMode: 'exam', // 'exam' (Thi thật) | 'practice' (Luyện nhanh)
+      // Active exam session
+      activeExam: null,
+      currentIndex: 0,
+      answers: {},       // { qId: optionIndex | string }
+      checkedPractice: {}, // { qId: true } when answered/checked in practice mode
+      eliminated: {},    // { qId: { optIdx: true } }
+      flags: {},         // { qId: true }
+      secondsLeft: 0,
+      elapsedSec: 0,
+      timerId: null,
+      paletteOpen: false,
+      passageCollapsed: false,
+      scratchOpen: false,
+      scratchMode: 'draw', // 'draw' | 'note'
+      scratchNote: '',
+      // Import form draft
+      importTitle: '',
+      importCat: 'hsa',
+      importMins: '15',
+      importRaw: '',
+      // Result view
+      lastResult: null,
+      reviewFilter: 'all',
+      // Persisted
+      history: persisted.history,
+      wrongBank: persisted.wrongBank,
+      customExams: persisted.customExams,
+      sectionStats: persisted.sectionStats,
+      darkMode: persisted.darkMode,
+      fontScale: persisted.fontScale,
+      autoAdvance: persisted.autoAdvance,
+      dailyGoal: persisted.dailyGoal,
+      targetExamName: persisted.targetExamName,
+      targetExamDate: persisted.targetExamDate,
+      dailyLog: persisted.dailyLog
+    };
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function computeStreak() {
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const cnt = Number(state.dailyLog[key] || 0);
+        if (cnt > 0) {
+          streak += 1;
+        } else if (i === 0) {
+          // Today not finished yet: check if yesterday had a streak
+        } else {
+          break;
+        }
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function getDaysUntilExam() {
+      const target = new Date(state.targetExamDate + 'T00:00:00');
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const diff = Math.ceil((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      return Number.isFinite(diff) ? Math.max(0, diff) : 0;
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle('dark-mode', Boolean(state.darkMode));
+    }
+
+    function getAllExams() {
+      return [...state.customExams, ...BUILTIN_EXAMS];
+    }
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatBold(str) {
+      return esc(str).replace(/\*\*(.+?)\*\*/g, '<strong class="text-hmDark font-bold underline decoration-orange-400 decoration-2 underline-offset-2">$1</strong>');
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function normalizeShort(val) {
+      return String(val ?? '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+    }
+
+    function isQuestionCorrect(q, picked) {
+      if (picked === undefined || picked === null || picked === '') return false;
+      if (q.type === 'short') {
+        return normalizeShort(picked) === normalizeShort(q.answerText);
+      }
+      return picked === q.answer;
+    }
+
+    function isQuestionAnswered(q, picked) {
+      if (q.type === 'short') return String(picked ?? '').trim().length > 0;
+      return picked !== undefined && picked !== null;
+    }
+
+    function showToast(msg, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-hmOrange text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-center mb-2 transition-opacity duration-300`;
+      el.textContent = msg;
+      root.innerHTML = '';
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+      }, 2200);
+    }
+
+    function clearTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function openConfirmModal({ title, body, confirmText, confirmClass, onConfirm }) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]">
+          <div class="bg-white rounded-2xl w-full max-w-[360px] p-5 shadow-2xl border border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 mb-2">${esc(title)}</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">${body}</p>
+            <div class="grid grid-cols-2 gap-3">
+              <button id="modal-cancel" class="py-3 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm active:scale-[0.98] transition">Quay lại</button>
+              <button id="modal-ok" class="py-3 rounded-xl font-semibold text-sm text-white active:scale-[0.98] transition ${confirmClass || 'bg-hmOrange'}">${esc(confirmText)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('modal-ok').addEventListener('click', () => {
+        closeModal();
+        onConfirm();
+      });
+    }
+
+    // =========================================================================
+    // 4. TEXT PARSER FOR CUSTOM IMPORTED EXAMS (HOCMAI / WORD PASTE)
+    // =========================================================================
+    function parsePastedExam(rawText) {
+      const blocks = rawText
+        .replace(/\r\n/g, '\n')
+        .split(/(?=(?:^|\n)\s*(?:Câu|Question|Bài)\s*\d+\s*[:.)])/i)
+        .map(b => b.trim())
+        .filter(Boolean);
+
+      const questions = [];
+      blocks.forEach((blk, idx) => {
+        const lines = blk.split('\n').map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+
+        let stemLines = [];
+        let options = [];
+        let answerLetter = null;
+        let shortAns = null;
+        let explain = '';
+
+        lines.forEach((line, lIdx) => {
+          let cleaned = line;
+          if (lIdx === 0) {
+            cleaned = cleaned.replace(/^(?:Câu|Question|Bài)\s*\d+\s*[:.)]\s*/i, '').trim();
+          }
+          const optMatch = cleaned.match(/^([A-D])\s*[.)]\s*(.+)$/i);
+          const ansMatch = cleaned.match(/^(?:Đáp án|ĐA|Answer|Key)\s*[:.]?\s*([A-D])\b/i);
+          const shortMatch = cleaned.match(/^(?:Điền đáp án|Đáp án số|Short)\s*[:.]?\s*(.+)$/i);
+          const expMatch = cleaned.match(/^(?:Giải thích|Lời giải|HD|Explain)\s*[:.]?\s*(.+)$/i);
+
+          if (expMatch) {
+            explain = expMatch[1].trim();
+          } else if (shortMatch) {
+            shortAns = shortMatch[1].trim();
+          } else if (ansMatch) {
+            answerLetter = ansMatch[1].toUpperCase();
+          } else if (optMatch) {
+            options.push({ letter: optMatch[1].toUpperCase(), text: optMatch[2].trim() });
+          } else if (options.length === 0) {
+            stemLines.push(cleaned);
+          } else if (explain) {
+            explain += ' ' + cleaned;
+          }
+        });
+
+        const stem = stemLines.join('\n').trim();
+        if (!stem) return;
+
+        if (shortAns !== null && options.length === 0) {
+          questions.push({
+            id: `imp-${Date.now()}-${idx}`,
+            type: 'short',
+            section: 'Đề tự nhập (Điền số)',
+            stem,
+            answerText: shortAns,
+            explain: explain || `Đáp án đúng là ${shortAns}.`
+          });
+        } else if (options.length >= 2) {
+          const letters = ['A', 'B', 'C', 'D'];
+          const ansIdx = answerLetter ? Math.max(0, options.findIndex(o => o.letter === answerLetter)) : 0;
+          questions.push({
+            id: `imp-${Date.now()}-${idx}`,
+            section: 'Đề tự nhập',
+            stem,
+            options: options.map(o => o.text),
+            answer: ansIdx >= 0 ? ansIdx : 0,
+            explain: explain || `Đáp án đúng: ${letters[ansIdx] || 'A'}.`
+          });
+        }
+      });
+      return questions;
+    }
+
+    // =========================================================================
+    // 5. EXAM ENGINE ACTIONS
+    // =========================================================================
+    function shuffleQuestionOptions(q) {
+      if (q.type === 'short' || !Array.isArray(q.options)) return { ...q };
+      const pairs = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+      for (let i = pairs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+      }
+      return {
+        ...q,
+        options: pairs.map(p => p.text),
+        answer: pairs.findIndex(p => p.isCorrect)
+      };
+    }
+
+    function startExam(examObj) {
+      clearTimer();
+      const preparedExam = {
+        ...examObj,
+        questions: state.shuffleOptions
+          ? examObj.questions.map(shuffleQuestionOptions)
+          : examObj.questions.map(q => q.type === 'short' ? { ...q } : ({ ...q, options: [...q.options] }))
+      };
+      state.view = 'exam';
+      state.activeExam = preparedExam;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.checkedPractice = {};
+      state.eliminated = {};
+      state.flags = {};
+      state.secondsLeft = examObj.durationSec;
+      state.elapsedSec = 0;
+      state.paletteOpen = false;
+      state.passageCollapsed = false;
+      state.scratchOpen = false;
+      state.scratchNote = '';
+
+      if (state.examMode === 'exam') {
+        state.timerId = setInterval(() => {
+          if (state.view !== 'exam') {
+            clearTimer();
+            return;
+          }
+          state.secondsLeft -= 1;
+          state.elapsedSec += 1;
+          const timerEl = document.getElementById('exam-timer-text');
+          const timerBox = document.getElementById('exam-timer-box');
+          if (timerEl) timerEl.textContent = formatTime(state.secondsLeft);
+          if (timerBox) {
+            if (state.secondsLeft <= 60) {
+              timerBox.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500 text-white animate-pulse';
+            } else if (state.secondsLeft <= 180) {
+              timerBox.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-900';
+            }
+          }
+          if (state.secondsLeft <= 0) {
+            clearTimer();
+            showToast('Hết giờ làm bài! Hệ thống tự động nộp bài.', 'warn');
+            submitExam();
+          }
+        }, 1000);
+      } else {
+        // Practice mode counts elapsed time gently without auto-submitting
+        state.timerId = setInterval(() => {
+          if (state.view !== 'exam') { clearTimer(); return; }
+          state.elapsedSec += 1;
+          const timerEl = document.getElementById('exam-timer-text');
+          if (timerEl) timerEl.textContent = formatTime(state.elapsedSec);
+        }, 1000);
+      }
+
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function startWrongPractice() {
+      if (!state.wrongBank.length) {
+        showToast('Bạn chưa có câu sai nào để luyện lại.', 'info');
+        return;
+      }
+      const customExam = {
+        id: 'retry-mistakes-' + Date.now(),
+        category: 'vocab',
+        badge: 'ÔN CÂU SAI',
+        badgeColor: 'bg-rose-100 text-rose-700',
+        title: `Luyện lại ${state.wrongBank.length} câu từng làm sai`,
+        subtitle: 'Tự động tổng hợp từ lịch sử làm bài của bạn',
+        durationSec: Math.max(5 * 60, state.wrongBank.length * 60),
+        scaleMax: 10,
+        questions: state.wrongBank.map(q => ({ ...q }))
+      };
+      startExam(customExam);
+    }
+
+    function submitExam() {
+      clearTimer();
+      const exam = state.activeExam;
+      const total = exam.questions.length;
+      let correct = 0;
+      let wrong = 0;
+      let skipped = 0;
+
+      const wrongIdsNow = new Set();
+      const correctIdsNow = new Set();
+
+      exam.questions.forEach(q => {
+        const picked = state.answers[q.id];
+        const secName = q.section || 'Chung';
+        if (!state.sectionStats[secName]) {
+          state.sectionStats[secName] = { correct: 0, total: 0 };
+        }
+        state.sectionStats[secName].total += 1;
+
+        if (!isQuestionAnswered(q, picked)) {
+          skipped += 1;
+          wrongIdsNow.add(q.id);
+        } else if (isQuestionCorrect(q, picked)) {
+          correct += 1;
+          correctIdsNow.add(q.id);
+          state.sectionStats[secName].correct += 1;
+        } else {
+          wrong += 1;
+          wrongIdsNow.add(q.id);
+        }
+      });
+
+      const score = total > 0 ? Number(((correct / total) * exam.scaleMax).toFixed(2)) : 0;
+
+      const existingMap = new Map(state.wrongBank.map(q => [q.id, q]));
+      exam.questions.forEach(q => {
+        if (wrongIdsNow.has(q.id)) existingMap.set(q.id, q);
+        else if (correctIdsNow.has(q.id)) existingMap.delete(q.id);
+      });
+      state.wrongBank = Array.from(existingMap.values());
+
+      const record = {
+        attemptId: Date.now(),
+        examId: exam.id,
+        title: exam.title,
+        badge: exam.badge,
+        mode: state.examMode,
+        score,
+        scaleMax: exam.scaleMax,
+        correct,
+        wrong,
+        skipped,
+        total,
+        elapsedSec: state.elapsedSec,
+        timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      const todayKey = getTodayKey();
+      state.dailyLog[todayKey] = Number(state.dailyLog[todayKey] || 0) + total;
+
+      state.history.unshift(record);
+      if (state.history.length > 30) state.history.pop();
+      savePersisted();
+
+      state.lastResult = {
+        exam,
+        record,
+        answers: { ...state.answers },
+        flags: { ...state.flags }
+      };
+      state.reviewFilter = 'all';
+      state.view = 'result';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. RENDERERS
+    // =========================================================================
+    function renderHome() {
+      const allExams = getAllExams();
+      const completedExamIds = new Set(state.history.map(h => h.examId));
+      const completedCoreCount = allExams.filter(e => completedExamIds.has(e.id)).length;
+      const bestScore = state.history.length
+        ? Math.max(...state.history.map(h => (h.score / h.scaleMax) * 10)).toFixed(1)
+        : '—';
+
+      let bodyHtml = '';
+
+      if (state.homeTab === 'exams') {
+        const filtered = state.filterCat === 'all'
+          ? allExams
+          : allExams.filter(e => e.category === state.filterCat);
+
+        bodyHtml = `
+          <!-- Category Filter Pills -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar px-4 pt-3.5 pb-2">
+            ${[
+              { id: 'all', label: 'Tất cả đề' },
+              { id: 'hsa-toan', label: 'HSA Toán' },
+              { id: 'hsa-van', label: 'HSA Văn' },
+              { id: 'hsa', label: 'HSA Anh' },
+              { id: 'thptqg', label: 'THPTQG 2026–2027' },
+              { id: 'vocab', label: 'Từ vựng A2–C1' }
+            ].map(cat => `
+              <button data-cat="${cat.id}" class="cat-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition ${
+                state.filterCat === cat.id
+                  ? 'bg-hmBlue text-white shadow-sm'
+                  : 'bg-white text-slate-600 border border-slate-200'
+              }">${cat.label}</button>
+            `).join('')}
+          </div>
+
+          <!-- Mode & Shuffle Controls (Clean, transparent 2-row control box) -->
+          <div class="px-4 pb-2 space-y-2">
+            <div class="bg-white rounded-xl p-1.5 border border-slate-200/80 shadow-sm grid grid-cols-2 gap-1.5">
+              <button data-mode="exam" class="mode-btn py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                state.examMode === 'exam' ? 'bg-hmBlue text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'
+              }">
+                <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                <span>Thi thật (Tính giờ)</span>
+              </button>
+              <button data-mode="practice" class="mode-btn py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                state.examMode === 'practice' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'
+              }">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                <span>Luyện nhanh (Xem ngay)</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="toggle-shuffle-btn" class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-slate-200/80 shadow-sm text-xs active:scale-[0.99] transition">
+                <span class="flex items-center gap-1.5 font-semibold text-slate-700 truncate">
+                  <i data-lucide="shuffle" class="w-3.5 h-3.5 text-hmBlue shrink-0"></i>
+                  <span class="truncate">Đảo A/B/C/D</span>
+                </span>
+                <span class="px-2 py-0.5 rounded-full font-bold text-[10px] shrink-0 ${
+                  state.shuffleOptions ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                }">${state.shuffleOptions ? 'BẬT' : 'TẮT'}</span>
+              </button>
+              <button id="toggle-auto-btn" class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-slate-200/80 shadow-sm text-xs active:scale-[0.99] transition">
+                <span class="flex items-center gap-1.5 font-semibold text-slate-700 truncate">
+                  <i data-lucide="fast-forward" class="w-3.5 h-3.5 text-hmOrange shrink-0"></i>
+                  <span class="truncate">Tự qua câu</span>
+                </span>
+                <span class="px-2 py-0.5 rounded-full font-bold text-[10px] shrink-0 ${
+                  state.autoAdvance ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                }">${state.autoAdvance ? 'BẬT' : 'TẮT'}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Exam Cards -->
+          <div class="px-4 py-2 space-y-3.5 flex-1 pb-8">
+            ${filtered.map(exam => {
+              const lastTry = state.history.find(h => h.examId === exam.id);
+              const isDone = Boolean(lastTry);
+              const isCustom = Boolean(exam.isCustom);
+              return `
+                <article class="bg-white rounded-2xl p-4 border shadow-sm ${isDone ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-slate-200/80'}">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide ${exam.badgeColor}">${esc(exam.badge)}</span>
+                      ${isCustom ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">Đề tự nhập</span>` : ''}
+                    </div>
+                    ${isDone
+                      ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                           <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                           <span>Đã hoàn thành</span>
+                         </span>`
+                      : `<span class="text-xs text-slate-400 font-medium">Chưa làm</span>`
+                    }
+                  </div>
+                  <h2 class="text-base font-bold text-slate-900 leading-snug mb-1">${esc(exam.title)}</h2>
+                  <p class="text-xs text-slate-500 leading-relaxed mb-3">${esc(exam.subtitle)}</p>
+                  ${isDone ? `
+                    <div class="mb-3 px-3 py-2 rounded-xl bg-emerald-50/70 border border-emerald-100 flex items-center justify-between text-xs">
+                      <span class="font-semibold text-emerald-800">Kết quả gần nhất: Đúng ${lastTry.correct}/${lastTry.total} câu</span>
+                      <span class="font-extrabold text-emerald-700">${lastTry.score}/${lastTry.scaleMax} đ</span>
+                    </div>
+                  ` : ''}
+                  <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                    <div class="flex items-center gap-3 text-xs text-slate-600 font-medium">
+                      <span class="flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-hmBlue"></i>${exam.questions.length} câu</span>
+                      <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-hmOrange"></i>${Math.round(exam.durationSec / 60)} phút</span>
+                      ${isCustom ? `<button data-del-custom="${exam.id}" class="del-custom-btn text-rose-500 font-semibold ml-1">Xóa</button>` : ''}
+                    </div>
+                    <button data-start-exam="${exam.id}" class="start-exam-btn ${isDone ? 'bg-hmBlue hover:bg-hmDark' : 'bg-hmOrange hover:bg-hmOrangeDark'} text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm active:scale-[0.97] transition flex items-center gap-1.5">
+                      <span>${isDone ? 'Làm lại đề' : 'Vào phòng thi'}</span>
+                      <i data-lucide="${isDone ? 'rotate-ccw' : 'arrow-right'}" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.homeTab === 'import') {
+        bodyHtml = `
+          <div class="px-4 py-4 space-y-3.5 flex-1 pb-8">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-900">Tự nhập đề HOCMAI / Word</h2>
+                <button id="fill-sample-import-btn" class="text-xs font-bold text-hmBlue bg-hmLight px-2.5 py-1 rounded-lg">Điền mẫu thử</button>
+              </div>
+              <p class="text-xs text-slate-500 leading-relaxed">Copy-paste đề thi của bạn vào ô bên dưới theo mẫu <strong>Câu 1: ... / A. B. C. D. / Đáp án: A</strong> (hoặc <strong>Điền đáp án: 25</strong> cho câu điền số HSA).</p>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tên đề thi</label>
+                <input id="imp-title" type="text" value="${esc(state.importTitle)}" placeholder="Ví dụ: Đề PAT HSA HOCMAI Số 02" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-hmBlue" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Môn / Nhóm</label>
+                  <select id="imp-cat" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-hmBlue">
+                    <option value="hsa" ${state.importCat === 'hsa' ? 'selected' : ''}>HSA Anh</option>
+                    <option value="hsa-toan" ${state.importCat === 'hsa-toan' ? 'selected' : ''}>HSA Toán</option>
+                    <option value="hsa-van" ${state.importCat === 'hsa-van' ? 'selected' : ''}>HSA Văn</option>
+                    <option value="thptqg" ${state.importCat === 'thptqg' ? 'selected' : ''}>THPTQG 2026–2027</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Thời gian (phút)</label>
+                  <input id="imp-mins" type="number" min="1" max="120" value="${esc(state.importMins)}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-hmBlue" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nội dung câu hỏi</label>
+                <textarea id="imp-raw" rows="8" placeholder="Câu 1: Choose the correct word...&#10;A. option 1&#10;B. option 2&#10;C. option 3&#10;D. option 4&#10;Đáp án: A&#10;Giải thích: ..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed focus:outline-none focus:border-hmBlue">${esc(state.importRaw)}</textarea>
+              </div>
+
+              <button id="create-import-exam-btn" class="w-full py-3 rounded-xl bg-hmOrange hover:bg-hmOrangeDark text-white text-sm font-bold shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Tạo đề &amp; Thêm vào phòng luyện</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.homeTab === 'history') {
+        const statsEntries = Object.entries(state.sectionStats)
+          .filter(([, v]) => v && v.total > 0)
+          .map(([name, v]) => ({
+            name,
+            correct: v.correct,
+            total: v.total,
+            pct: Math.round((v.correct / v.total) * 100)
+          }))
+          .sort((a, b) => a.pct - b.pct);
+
+        bodyHtml = `
+          <div class="px-4 py-4 space-y-4 flex-1 pb-8">
+            <!-- Backup, Auto-Migration & 1-Tap Sync Code Card -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Giữ dữ liệu khi cập nhật bản mới</span>
+                  </h2>
+                  <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">Tự động lưu</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">Trên cùng link cố định, mọi bản cập nhật tự giữ nguyên dữ liệu cũ. Nếu chuyển sang link mới, dùng <strong>Mã đồng bộ 1 chạm</strong> hoặc file sao lưu (tự gộp thông minh, không ghi đè mất bài mới):</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button id="copy-sync-code-btn" class="py-2.5 rounded-xl bg-hmBlue text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Chép mã đồng bộ</span>
+                </button>
+                <button id="paste-sync-code-btn" class="py-2.5 rounded-xl bg-hmOrange text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
+                  <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                  <span>Dán mã khôi phục</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+                <button id="export-backup-btn" class="py-2 rounded-xl bg-hmLight text-hmDark text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Xuất file sao lưu</span>
+                </button>
+                <button id="import-backup-btn" class="py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Khôi phục file</span>
+                </button>
+                <input id="import-backup-file" type="file" accept=".json,application/json" class="hidden" />
+              </div>
+            </div>
+
+            <!-- Topic Weakness Analytics -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="bar-chart-3" class="w-4 h-4 text-hmBlue"></i>
+                  <span>Thống kê điểm yếu theo chuyên đề</span>
+                </h2>
+              </div>
+              ${statsEntries.length === 0 ? `
+                <p class="text-xs text-slate-500">Chưa có dữ liệu phân tích. Sau khi nộp đề, hệ thống sẽ tự xếp hạng các chuyên đề yếu nhất lên đầu để bạn ưu tiên ôn.</p>
+              ` : `
+                <div class="space-y-2.5 mt-3">
+                  ${statsEntries.slice(0, 8).map(item => {
+                    const barColor = item.pct < 50 ? 'bg-rose-500' : (item.pct < 80 ? 'bg-amber-400' : 'bg-emerald-500');
+                    const txtColor = item.pct < 50 ? 'text-rose-700' : (item.pct < 80 ? 'text-amber-700' : 'text-emerald-700');
+                    return `
+                      <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                          <span class="font-semibold text-slate-800 truncate pr-2">${esc(item.name)}</span>
+                          <span class="font-bold shrink-0 ${txtColor}">${item.correct}/${item.total} (${item.pct}%)</span>
+                        </div>
+                        <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                          <div class="h-full ${barColor} rounded-full" style="width: ${item.pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- History List -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-800">Lịch sử luyện đề (${state.history.length})</h2>
+                ${state.history.length ? `<button id="clear-history-btn" class="text-xs font-semibold text-rose-600">Xóa lịch sử</button>` : ''}
+              </div>
+              ${state.history.length === 0 ? `
+                <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+                  <div class="w-12 h-12 rounded-full bg-hmLight text-hmBlue flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                  </div>
+                  <p class="text-sm font-semibold text-slate-800 mb-1">Chưa có bài thi nào</p>
+                  <p class="text-xs text-slate-500">Hoàn thành một đề ở mục Phòng luyện để theo dõi điểm số và tiến độ tại đây.</p>
+                </div>
+              ` : state.history.map(h => `
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 mb-1 flex-wrap">
+                      <span class="text-[11px] font-bold text-hmBlue bg-hmLight px-2 py-0.5 rounded">${esc(h.badge)}</span>
+                      <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${h.mode === 'practice' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${h.mode === 'practice' ? 'Luyện nhanh' : 'Thi thật'}</span>
+                      <span class="text-[11px] text-slate-400">${esc(h.timestamp)}</span>
+                    </div>
+                    <p class="text-sm font-bold text-slate-900 truncate">${esc(h.title)}</p>
+                    <p class="text-xs text-slate-500 mt-1">Đúng ${h.correct}/${h.total} câu • Thời gian ${formatTime(h.elapsedSec)}</p>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <div class="text-lg font-extrabold text-hmOrange">${h.score}</div>
+                    <div class="text-[11px] text-slate-400">/${h.scaleMax} đ</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="px-4 py-4 space-y-3 flex-1 pb-8">
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-bold text-slate-800">Sổ tay câu sai (${state.wrongBank.length})</h2>
+              ${state.wrongBank.length ? `
+                <button id="practice-wrong-btn" class="bg-hmOrange text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm active:scale-[0.97] transition">Luyện lại ngay</button>
+              ` : ''}
+            </div>
+            ${state.wrongBank.length === 0 ? `
+              <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+                <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                </div>
+                <p class="text-sm font-semibold text-slate-800 mb-1">Chưa có câu sai nào được lưu</p>
+                <p class="text-xs text-slate-500">Mỗi khi bạn làm sai hoặc bỏ trống câu hỏi trong phòng thi, hệ thống sẽ tự gom vào đây để bạn ôn lại.</p>
+              </div>
+            ` : state.wrongBank.map((q, idx) => `
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">${esc(q.section)}</span>
+                  <span class="text-[11px] text-slate-400">#${idx + 1}</span>
+                </div>
+                <p class="text-sm font-semibold text-slate-900 leading-snug mb-2">${formatBold(q.stem)}</p>
+                <p class="text-xs text-emerald-700 font-semibold mb-1">
+                  Đáp án đúng: ${q.type === 'short' ? esc(q.answerText) : `${String.fromCharCode(65 + q.answer)}. ${esc(q.options[q.answer])}`}
+                </p>
+                <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-2.5 rounded-xl">${esc(q.explain)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <!-- Top HOCMAI-style Brand Header -->
+        <header class="bg-gradient-to-br from-hmBlue to-hmDark text-white px-4 pt-5 pb-5 rounded-b-3xl shadow-md">
+          <div class="flex items-center justify-between mb-3.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-sm tracking-tight">HM</div>
+              <div>
+                <h1 class="text-base font-extrabold leading-tight tracking-tight flex items-center gap-1.5">PHÒNG LUYỆN ĐỀ <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md">v2.1</span></h1>
+                <p class="text-[11px] text-blue-100">Toán • Văn • Anh HSA &amp; THPTQG</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="toggle-dark-btn" title="Chế độ ban đêm" class="p-2 rounded-xl bg-white/15 border border-white/20 text-white active:scale-95 transition">
+                <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+              </button>
+              <button id="edit-goal-btn" class="text-[11px] font-bold bg-hmOrange text-white px-2.5 py-1.5 rounded-xl active:scale-95 transition">
+                Còn ${getDaysUntilExam()} ngày
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/15">
+            <div class="text-center">
+              <div class="text-lg font-extrabold leading-tight">${completedCoreCount}/${allExams.length}</div>
+              <div class="text-[11px] text-blue-100">Hoàn thành</div>
+            </div>
+            <div class="text-center border-x border-white/15">
+              <div class="text-lg font-extrabold leading-tight">${bestScore}</div>
+              <div class="text-[11px] text-blue-100">Cao nhất (hệ 10)</div>
+            </div>
+            <div class="text-center">
+              <div class="text-lg font-extrabold leading-tight">${state.wrongBank.length}</div>
+              <div class="text-[11px] text-blue-100">Câu cần ôn</div>
+            </div>
+          </div>
+
+          <!-- Daily Goal & Streak Strip -->
+          ${(() => {
+            const todayCount = Number(state.dailyLog[getTodayKey()] || 0);
+            const goalPct = Math.min(100, Math.round((todayCount / state.dailyGoal) * 100));
+            const streak = computeStreak();
+            return `
+              <div class="mt-2.5 bg-white/10 rounded-xl px-3 py-2 border border-white/15">
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="font-semibold text-blue-50">Mục tiêu hôm nay: <strong>${todayCount}/${state.dailyGoal} câu</strong> • ${esc(state.targetExamName)}</span>
+                  <span class="font-bold text-amber-300 flex items-center gap-1">
+                    <i data-lucide="flame" class="w-3.5 h-3.5"></i>${streak} ngày
+                  </span>
+                </div>
+                <div class="h-1.5 bg-white/20 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: ${goalPct}%"></div>
+                </div>
+              </div>
+            `;
+          })()}
+        </header>
+
+        <!-- Inline 4-Tab Bar (iOS & iframe safe) -->
+        <nav class="bg-white border-b border-slate-200 px-2 py-2 sticky top-0 z-20 shadow-sm">
+          <div class="grid grid-cols-4 gap-1">
+            ${[
+              { id: 'exams', icon: 'book-open-check', label: 'Phòng luyện' },
+              { id: 'import', icon: 'file-plus-2', label: 'Nhập đề' },
+              { id: 'history', icon: 'bar-chart-2', label: 'Lịch sử' },
+              { id: 'mistakes', icon: 'bookmark-x', label: 'Sổ câu sai' }
+            ].map(tab => `
+              <button data-home-tab="${tab.id}" class="home-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition ${
+                state.homeTab === tab.id ? 'text-hmBlue font-bold bg-hmLight' : 'text-slate-600 font-medium hover:bg-slate-50'
+              }">
+                <i data-lucide="${tab.icon}" class="w-4 h-4 mb-0.5"></i>
+                <span class="text-[11px]">${tab.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </nav>
+
+        ${bodyHtml}
+      `;
+    }
+
+    function renderExam() {
+      const exam = state.activeExam;
+      const q = exam.questions[state.currentIndex];
+      const total = exam.questions.length;
+      const answeredCount = exam.questions.filter(item => isQuestionAnswered(item, state.answers[item.id])).length;
+      const isFlagged = Boolean(state.flags[q.id]);
+      const picked = state.answers[q.id];
+      const isPractice = state.examMode === 'practice';
+      const showInstant = isPractice && Boolean(state.checkedPractice[q.id]);
+      const elimMap = state.eliminated[q.id] || {};
+      const pct = Math.round((answeredCount / total) * 100);
+
+      const timerClass = isPractice
+        ? 'bg-emerald-500/25 text-white border border-emerald-300/40'
+        : (state.secondsLeft <= 60
+          ? 'bg-rose-500 text-white animate-pulse'
+          : (state.secondsLeft <= 180 ? 'bg-amber-400 text-slate-900' : 'bg-white/15 text-white'));
+
+      return `
+        <!-- Sticky Exam Top Bar -->
+        <header class="sticky top-0 z-30 bg-hmBlue text-white px-3.5 py-3 shadow-md">
+          <div class="flex items-center justify-between gap-2">
+            <button id="exit-exam-btn" class="p-2 -ml-1 rounded-xl hover:bg-white/15 active:scale-95 transition flex items-center gap-1 text-xs font-semibold">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              <span>Thoát</span>
+            </button>
+
+            <div id="exam-timer-box" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${timerClass}">
+              <i data-lucide="${isPractice ? 'zap' : 'timer'}" class="w-3.5 h-3.5"></i>
+              <span id="exam-timer-text">${isPractice ? formatTime(state.elapsedSec) : formatTime(state.secondsLeft)}</span>
+            </div>
+
+            <button id="submit-exam-btn" class="bg-hmOrange hover:bg-hmOrangeDark text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition">
+              Nộp bài
+            </button>
+          </div>
+
+          <div class="mt-2.5 flex items-center gap-2">
+            <div class="flex-1 h-1.5 bg-white/20 rounded-full overflow-hidden">
+              <div class="h-full bg-hmOrange rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <span class="text-[11px] font-semibold text-blue-100 whitespace-nowrap">${answeredCount}/${total} câu</span>
+          </div>
+        </header>
+
+        <!-- Question Body -->
+        <main id="exam-swipe-area" class="flex-1 px-4 pt-3.5 pb-8 space-y-3 ${state.fontScale === 'xl' ? 'exam-text-xl' : (state.fontScale === 'lg' ? 'exam-text-lg' : '')}">
+          <!-- Meta Row: Question Number + Section + Scratchpad + Flag -->
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="shrink-0 bg-hmDark text-white text-xs font-bold px-2.5 py-1 rounded-lg">Câu ${state.currentIndex + 1}/${total}</span>
+              <span class="text-xs font-semibold text-hmBlue truncate">${esc(q.section)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="cycle-font-btn" title="Chỉnh cỡ chữ" class="px-2 py-1.5 rounded-lg text-xs font-bold border bg-white border-slate-200 text-slate-700 active:scale-95 transition">
+                ${state.fontScale === 'xl' ? 'A++' : (state.fontScale === 'lg' ? 'A+' : 'A')}
+              </button>
+              <button id="exam-dark-btn" title="Chế độ ban đêm" class="p-1.5 rounded-lg border bg-white border-slate-200 text-slate-600 active:scale-95 transition">
+                <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="toggle-scratch-btn" class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                state.scratchOpen ? 'bg-hmLight border-hmBlue text-hmDark' : 'bg-white border-slate-200 text-slate-600'
+              }">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                <span>Nháp</span>
+              </button>
+              <button id="flag-q-btn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                isFlagged
+                  ? 'bg-amber-50 border-amber-400 text-amber-700'
+                  : 'bg-white border-slate-200 text-slate-500'
+              }">
+                <i data-lucide="flag" class="w-3.5 h-3.5 ${isFlagged ? 'fill-amber-400 text-amber-500' : ''}"></i>
+                <span>${isFlagged ? 'Đã gắn cờ' : 'Xem lại'}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Mini Scratchpad (Draw or Text Note) -->
+          ${state.scratchOpen ? `
+            <div class="bg-white rounded-2xl border border-blue-200 shadow-sm p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex gap-1.5">
+                  <button id="scratch-mode-draw" class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.scratchMode === 'draw' ? 'bg-hmBlue text-white' : 'bg-slate-100 text-slate-600'}">Vẽ tay</button>
+                  <button id="scratch-mode-note" class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.scratchMode === 'note' ? 'bg-hmBlue text-white' : 'bg-slate-100 text-slate-600'}">Ghi chú</button>
+                </div>
+                <button id="scratch-clear-btn" class="text-xs font-semibold text-rose-600 px-2 py-1">Xóa nháp</button>
+              </div>
+              ${state.scratchMode === 'draw' ? `
+                <div class="w-full h-36 border border-slate-200 rounded-xl overflow-hidden bg-white">
+                  <canvas id="scratch-canvas" class="scratch-canvas w-full h-full block"></canvas>
+                </div>
+              ` : `
+                <textarea id="scratch-note-input" rows="4" placeholder="Ghi nhanh công thức, bước giải hoặc nghĩa từ..." class="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-hmBlue">${esc(state.scratchNote)}</textarea>
+              `}
+            </div>
+          ` : ''}
+
+          <!-- Reading Passage Card (if any) -->
+          ${q.passage ? `
+            <div class="bg-white rounded-2xl border border-blue-200/80 shadow-sm overflow-hidden">
+              <button id="toggle-passage-btn" class="w-full flex items-center justify-between px-4 py-2.5 bg-hmLight/70 text-left">
+                <span class="text-xs font-bold text-hmDark flex items-center gap-1.5">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                  ${esc(q.passageTitle || 'Ngữ liệu đọc')}
+                </span>
+                <span class="text-[11px] font-semibold text-hmBlue">${state.passageCollapsed ? 'Mở đoạn đọc' : 'Thu gọn'}</span>
+              </button>
+              ${state.passageCollapsed ? '' : `
+                <div class="q-passage px-4 py-3 text-[13.5px] leading-relaxed text-slate-800 whitespace-pre-line max-h-48 overflow-y-auto">
+                  ${esc(q.passage)}
+                </div>
+              `}
+            </div>
+          ` : ''}
+
+          <!-- Question Stem -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+            <p class="q-stem text-[15px] font-semibold text-slate-900 leading-relaxed whitespace-pre-line">${formatBold(q.stem)}</p>
+          </div>
+
+          <!-- Short Answer Input OR Multiple Choice A/B/C/D with Eliminate Button -->
+          ${q.type === 'short' ? `
+            <div class="bg-white rounded-2xl p-4 border-2 border-blue-200 shadow-sm space-y-3">
+              <label class="block text-xs font-bold text-hmDark">Điền đáp án số (Chuẩn HSA Toán):</label>
+              <input id="short-answer-input" type="text" inputmode="decimal" value="${esc(picked ?? '')}" placeholder="Nhập kết quả (ví dụ: 27)" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 text-base font-bold text-slate-900 focus:outline-none focus:border-hmBlue" />
+              ${isPractice ? `
+                <button id="check-short-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold active:scale-[0.98] transition">Kiểm tra đáp án ngay</button>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${q.options.map((opt, idx) => {
+                const letter = String.fromCharCode(65 + idx);
+                const selected = picked === idx;
+                const isElim = Boolean(elimMap[idx]);
+                let cardCls = 'bg-white border-slate-200/80 hover:border-blue-300';
+                let circleCls = 'bg-slate-100 text-slate-700';
+                let textCls = 'text-slate-800';
+
+                if (showInstant) {
+                  if (idx === q.answer) {
+                    cardCls = 'bg-emerald-50 border-emerald-500';
+                    circleCls = 'bg-emerald-600 text-white';
+                    textCls = 'font-bold text-emerald-900';
+                  } else if (selected && idx !== q.answer) {
+                    cardCls = 'bg-rose-50 border-rose-500';
+                    circleCls = 'bg-rose-600 text-white';
+                    textCls = 'font-semibold text-rose-800 line-through';
+                  }
+                } else if (selected) {
+                  cardCls = 'bg-hmLight border-hmBlue shadow-sm';
+                  circleCls = 'bg-hmBlue text-white';
+                  textCls = 'font-semibold text-hmDark';
+                } else if (isElim) {
+                  cardCls = 'bg-slate-50 border-slate-200 opacity-55';
+                  textCls = 'text-slate-400 line-through';
+                }
+
+                return `
+                  <div class="flex items-stretch gap-1.5">
+                    <button data-opt-idx="${idx}" class="opt-btn flex-1 text-left p-3.5 rounded-2xl border-2 transition flex items-start gap-3 active:scale-[0.99] ${cardCls}">
+                      <span class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mt-0.5 ${circleCls}">${letter}</span>
+                      <span class="q-opt-text text-[14px] leading-snug ${textCls}">${esc(opt)}</span>
+                    </button>
+                    ${showInstant ? '' : `
+                      <button data-elim-idx="${idx}" title="Gạch bỏ phương án nhiễu" class="elim-btn shrink-0 w-10 rounded-2xl border flex items-center justify-center transition ${
+                        isElim ? 'bg-slate-200 border-slate-300 text-slate-700' : 'bg-white border-slate-200 text-slate-400 hover:text-rose-500'
+                      }">
+                        <i data-lucide="${isElim ? 'undo-2' : 'strikethrough'}" class="w-4 h-4"></i>
+                      </button>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+
+          <!-- Instant Feedback Box (Only in Practice Mode after answering) -->
+          ${showInstant ? `
+            <div class="rounded-2xl p-4 border-l-4 ${isQuestionCorrect(q, picked) ? 'bg-emerald-50 border-emerald-500' : 'bg-rose-50 border-rose-500'}">
+              <div class="text-xs font-extrabold mb-1 ${isQuestionCorrect(q, picked) ? 'text-emerald-800' : 'text-rose-800'}">
+                ${isQuestionCorrect(q, picked) ? '✓ Chính xác!' : `✕ Chưa đúng — Đáp án đúng: ${q.type === 'short' ? esc(q.answerText) : String.fromCharCode(65 + q.answer)}`}
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed">${esc(q.explain)}</p>
+            </div>
+          ` : ''}
+
+          <!-- Inline Exam Navigation Bar (Always visible right below options, iOS & iframe safe) -->
+          <div class="pt-2">
+            <div class="grid grid-cols-3 gap-2 items-center bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm">
+              <button id="prev-q-btn" ${state.currentIndex === 0 ? 'disabled' : ''} class="py-3 rounded-xl border border-slate-200 text-xs font-bold flex items-center justify-center gap-1 transition ${
+                state.currentIndex === 0 ? 'text-slate-300 bg-slate-50' : 'text-slate-700 bg-white active:scale-95'
+              }">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <span>Câu trước</span>
+              </button>
+
+              <button id="open-palette-btn" class="py-3 rounded-xl bg-hmLight text-hmDark text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                <span>${state.paletteOpen ? 'Ẩn bảng' : 'Bảng câu'}</span>
+              </button>
+
+              <button id="next-q-btn" class="py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition shadow-sm ${
+                state.currentIndex === total - 1
+                  ? 'bg-hmOrange text-white'
+                  : 'bg-hmBlue text-white'
+              }">
+                <span>${state.currentIndex === total - 1 ? 'Nộp bài' : 'Câu tiếp'}</span>
+                <i data-lucide="${state.currentIndex === total - 1 ? 'send' : 'chevron-right'}" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Collapsible Question Palette -->
+          ${state.paletteOpen ? `
+            <div id="palette-backdrop" class="bg-white rounded-2xl p-4 border border-blue-200 shadow-md">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Danh sách câu hỏi</h3>
+                  <p class="text-xs text-slate-500">Đã làm ${answeredCount}/${total} • Gắn cờ ${Object.keys(state.flags).filter(k => state.flags[k]).length}</p>
+                </div>
+                <button id="close-palette-btn" class="p-1.5 rounded-xl bg-slate-100 text-slate-600">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3 text-[11px] text-slate-500 mb-3">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-hmBlue inline-block"></span>Đã làm</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded border border-slate-300 bg-white inline-block"></span>Chưa làm</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>Gắn cờ</span>
+              </div>
+
+              <div class="grid grid-cols-5 gap-2">
+                ${exam.questions.map((item, idx) => {
+                  const done = isQuestionAnswered(item, state.answers[item.id]);
+                  const flg = Boolean(state.flags[item.id]);
+                  const cur = idx === state.currentIndex;
+                  let cls = 'bg-white border-slate-200 text-slate-700';
+                  if (done) cls = 'bg-hmBlue border-hmBlue text-white';
+                  if (flg) cls = done ? 'bg-hmBlue border-amber-400 ring-2 ring-amber-400 text-white' : 'bg-amber-50 border-amber-400 text-amber-800';
+                  if (cur) cls += ' ring-2 ring-offset-1 ring-hmOrange';
+                  return `
+                    <button data-jump-idx="${idx}" class="jump-q-btn h-10 rounded-xl border font-bold text-sm flex items-center justify-center relative ${cls}">
+                      ${idx + 1}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </main>
+      `;
+    }
+
+    function renderResult() {
+      const { exam, record, answers, flags } = state.lastResult;
+      const pct = record.total > 0 ? Math.round((record.correct / record.total) * 100) : 0;
+
+      const filteredQs = exam.questions.map((q, idx) => ({ q, idx })).filter(({ q }) => {
+        const isCorrect = isQuestionCorrect(q, answers[q.id]);
+        if (state.reviewFilter === 'wrong') return !isCorrect;
+        if (state.reviewFilter === 'correct') return isCorrect;
+        if (state.reviewFilter === 'flagged') return Boolean(flags[q.id]);
+        return true;
+      });
+
+      const wrongQuestions = exam.questions.filter(q => !isQuestionCorrect(q, answers[q.id]));
+
+      return `
+        <!-- Top Result Banner -->
+        <header class="bg-gradient-to-br from-hmBlue to-hmDark text-white px-4 pt-5 pb-6 rounded-b-3xl shadow-md">
+          <div class="flex items-center justify-between mb-4">
+            <button id="result-home-btn" class="flex items-center gap-1 text-xs font-semibold bg-white/15 px-3 py-1.5 rounded-xl">
+              <i data-lucide="home" class="w-4 h-4"></i>
+              <span>Về sảnh</span>
+            </button>
+            <span class="text-xs font-bold text-blue-100">${esc(exam.badge)}</span>
+          </div>
+
+          <div class="text-center">
+            <div class="inline-flex items-center gap-1.5 bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-bold px-3 py-1 rounded-full mb-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>ĐÃ HOÀN THÀNH BÀI THI</span>
+            </div>
+            <div class="text-5xl font-extrabold tracking-tight text-white">
+              ${record.score}<span class="text-xl font-semibold text-blue-200">/${record.scaleMax}</span>
+            </div>
+            <p class="text-sm font-bold text-white mt-2">Đúng ${record.correct} / ${record.total} câu (${pct}%)</p>
+            <p class="text-xs text-blue-100 mt-0.5">Thời gian làm bài: ${formatTime(record.elapsedSec)}</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mt-5 bg-white/10 rounded-2xl p-3 border border-white/15 text-center">
+            <div>
+              <div class="text-base font-extrabold text-emerald-300">${record.correct}</div>
+              <div class="text-[11px] text-blue-100">Câu đúng</div>
+            </div>
+            <div class="border-x border-white/15">
+              <div class="text-base font-extrabold text-rose-300">${record.wrong}</div>
+              <div class="text-[11px] text-blue-100">Câu sai</div>
+            </div>
+            <div>
+              <div class="text-base font-extrabold text-amber-300">${record.skipped}</div>
+              <div class="text-[11px] text-blue-100">Bỏ trống</div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Action Buttons -->
+        <div class="px-4 pt-4 space-y-2.5">
+          <button id="result-back-home-main" class="w-full py-3.5 rounded-xl bg-hmBlue hover:bg-hmDark text-white text-sm font-bold shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span>Quay về trang chủ</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="retry-same-btn" class="py-3 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-bold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-4 h-4 text-hmBlue"></i>
+              <span>Làm lại đề này</span>
+            </button>
+            <button id="retry-wrong-only-btn" ${wrongQuestions.length === 0 ? 'disabled' : ''} class="py-3 rounded-xl text-xs font-bold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5 ${
+              wrongQuestions.length === 0
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'bg-hmOrange text-white'
+            }">
+              <i data-lucide="${wrongQuestions.length === 0 ? 'award' : 'zap'}" class="w-4 h-4"></i>
+              <span>${wrongQuestions.length === 0 ? 'Xuất sắc 100%!' : `Luyện ${wrongQuestions.length} câu sai`}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Review Filter Pills -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar px-4 pt-4 pb-2">
+          ${[
+            { id: 'all', label: `Tất cả (${record.total})` },
+            { id: 'wrong', label: `Sai/Trống (${record.wrong + record.skipped})` },
+            { id: 'correct', label: `Đúng (${record.correct})` },
+            { id: 'flagged', label: `Gắn cờ (${Object.keys(flags).filter(k => flags[k]).length})` }
+          ].map(f => `
+            <button data-rev-filter="${f.id}" class="rev-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+              state.reviewFilter === f.id
+                ? 'bg-hmBlue text-white'
+                : 'bg-white text-slate-600 border border-slate-200'
+            }">${f.label}</button>
+          `).join('')}
+        </div>
+
+        <!-- Detailed Review List -->
+        <div class="px-4 py-2 pb-12 space-y-3.5">
+          ${filteredQs.length === 0 ? `
+            <div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">
+              Không có câu hỏi nào trong mục lọc này.
+            </div>
+          ` : filteredQs.map(({ q, idx }) => {
+            const picked = answers[q.id];
+            const answered = isQuestionAnswered(q, picked);
+            const isCorrect = isQuestionCorrect(q, picked);
+            const statusBadge = isCorrect
+              ? '<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Đúng</span>'
+              : (!answered
+                ? '<span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Bỏ trống</span>'
+                : '<span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">Sai</span>');
+
+            return `
+              <article class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-bold text-hmDark">Câu ${idx + 1} • ${esc(q.section)}</span>
+                  ${statusBadge}
+                </div>
+                <p class="text-sm font-semibold text-slate-900 leading-snug mb-3 whitespace-pre-line">${formatBold(q.stem)}</p>
+
+                ${q.type === 'short' ? `
+                  <div class="space-y-1.5 mb-3 text-xs">
+                    <div class="px-3 py-2 rounded-xl border ${isCorrect ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold' : 'bg-rose-50 border-rose-300 text-rose-800'}">
+                      Bạn nhập: <strong>${answered ? esc(picked) : '(Bỏ trống)'}</strong>
+                    </div>
+                    ${!isCorrect ? `
+                      <div class="px-3 py-2 rounded-xl border bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold">
+                        Đáp án đúng: <strong>${esc(q.answerText)}</strong>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : `
+                  <div class="space-y-1.5 mb-3">
+                    ${q.options.map((opt, oIdx) => {
+                      const letter = String.fromCharCode(65 + oIdx);
+                      const isAns = oIdx === q.answer;
+                      const isPicked = oIdx === picked;
+                      let rowCls = 'bg-slate-50 border-slate-100 text-slate-600';
+                      if (isAns) rowCls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+                      else if (isPicked && !isAns) rowCls = 'bg-rose-50 border-rose-400 text-rose-800 line-through';
+                      return `
+                        <div class="px-3 py-2 rounded-xl border text-xs flex items-start gap-2 ${rowCls}">
+                          <span class="font-bold shrink-0">${letter}.</span>
+                          <span>${esc(opt)}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+
+                <div class="bg-hmLight/70 border-l-4 border-hmBlue rounded-r-xl p-3 text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-hmDark block mb-0.5">Giải thích chi tiết:</strong>
+                  ${esc(q.explain)}
+                </div>
+              </article>
+            `;
+          }).join('')}
+
+          <div class="pt-2">
+            <button id="result-back-home-bottom" class="w-full py-3.5 rounded-xl bg-hmBlue hover:bg-hmDark text-white text-sm font-bold shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-2">
+              <i data-lucide="home" class="w-4 h-4"></i>
+              <span>Quay về trang chủ</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. SCRATCHPAD CANVAS INIT
+    // =========================================================================
+    function initScratchCanvas() {
+      const canvas = document.getElementById('scratch-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(200, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(120, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#004C8C';
+
+      let drawing = false;
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      };
+
+      const start = (e) => {
+        e.preventDefault();
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const stop = () => { drawing = false; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', stop);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', stop);
+    }
+
+    // =========================================================================
+    // 8. MAIN RENDER & EVENT BINDING
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (state.view === 'home') {
+        app.innerHTML = renderHome();
+        bindHomeEvents();
+      } else if (state.view === 'exam') {
+        app.innerHTML = renderExam();
+        bindExamEvents();
+      } else {
+        app.innerHTML = renderResult();
+        bindResultEvents();
+      }
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function bindHomeEvents() {
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterCat = btn.dataset.cat;
+          render();
+        });
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.examMode = btn.dataset.mode;
+          showToast(
+            state.examMode === 'practice'
+              ? 'Chế độ Luyện nhanh: chọn xong hiện đáp án ngay'
+              : 'Chế độ Thi thật: tính giờ & chấm khi nộp bài',
+            'info'
+          );
+          render();
+        });
+      });
+
+      const darkBtn = document.getElementById('toggle-dark-btn');
+      if (darkBtn) {
+        darkBtn.addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          applyTheme();
+          savePersisted();
+          render();
+        });
+      }
+
+      const editGoalBtn = document.getElementById('edit-goal-btn');
+      if (editGoalBtn) {
+        editGoalBtn.addEventListener('click', () => {
+          const root = document.getElementById('modal-root');
+          root.innerHTML = `
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]">
+              <div class="bg-white rounded-2xl w-full max-w-[360px] p-5 shadow-2xl border border-slate-200 space-y-3">
+                <h3 class="text-base font-bold text-slate-900">Cài đặt mục tiêu &amp; ngày thi</h3>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tên kỳ thi mục tiêu</label>
+                  <input id="goal-exam-name" type="text" value="${esc(state.targetExamName)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Ngày thi dự kiến</label>
+                  <input id="goal-exam-date" type="date" value="${esc(state.targetExamDate)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Mục tiêu số câu mỗi ngày</label>
+                  <input id="goal-daily-num" type="number" min="5" max="200" value="${state.dailyGoal}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                  <button id="goal-cancel-btn" class="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">Hủy</button>
+                  <button id="goal-save-btn" class="py-2.5 rounded-xl bg-hmBlue text-white text-xs font-bold">Lưu cài đặt</button>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById('goal-cancel-btn').addEventListener('click', closeModal);
+          document.getElementById('goal-save-btn').addEventListener('click', () => {
+            const nameVal = document.getElementById('goal-exam-name').value.trim();
+            const dateVal = document.getElementById('goal-exam-date').value;
+            const numVal = Number(document.getElementById('goal-daily-num').value);
+            if (nameVal) state.targetExamName = nameVal;
+            if (dateVal) state.targetExamDate = dateVal;
+            if (numVal >= 5 && numVal <= 200) state.dailyGoal = numVal;
+            savePersisted();
+            closeModal();
+            showToast('Đã cập nhật mục tiêu học tập!', 'success');
+            render();
+          });
+        });
+      }
+
+      const shuffleBtn = document.getElementById('toggle-shuffle-btn');
+      if (shuffleBtn) {
+        shuffleBtn.addEventListener('click', () => {
+          state.shuffleOptions = !state.shuffleOptions;
+          showToast(state.shuffleOptions ? 'Đã bật tự động đảo đáp án A/B/C/D' : 'Đã tắt đảo đáp án', 'info');
+          render();
+        });
+      }
+
+      const autoBtn = document.getElementById('toggle-auto-btn');
+      if (autoBtn) {
+        autoBtn.addEventListener('click', () => {
+          state.autoAdvance = !state.autoAdvance;
+          savePersisted();
+          showToast(state.autoAdvance ? 'Đã bật tự động chuyển câu (chế độ Thi thật)' : 'Đã tắt tự động chuyển câu', 'info');
+          render();
+        });
+      }
+
+      const copySyncBtn = document.getElementById('copy-sync-code-btn');
+      if (copySyncBtn) {
+        copySyncBtn.addEventListener('click', () => {
+          try {
+            const code = encodeSyncCode(buildBackupPayload());
+            copyTextSafe(code).then(() => {
+              showToast('Đã sao chép Mã đồng bộ! Dán vào bản mới để giữ nguyên dữ liệu.', 'success');
+            });
+          } catch (e) {
+            showToast('Không tạo được mã đồng bộ.', 'warn');
+          }
+        });
+      }
+
+      const pasteSyncBtn = document.getElementById('paste-sync-code-btn');
+      if (pasteSyncBtn) {
+        pasteSyncBtn.addEventListener('click', () => {
+          const root = document.getElementById('modal-root');
+          root.innerHTML = `
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]">
+              <div class="bg-white rounded-2xl w-full max-w-[360px] p-5 shadow-2xl border border-slate-200 space-y-3">
+                <h3 class="text-base font-bold text-slate-900">Dán mã đồng bộ từ bản cũ</h3>
+                <p class="text-xs text-slate-500">Dán chuỗi bắt đầu bằng <strong>HM-SYNC:...</strong> đã sao chép từ phiên bản trước. Dữ liệu sẽ được gộp thông minh.</p>
+                <textarea id="sync-code-input" rows="4" placeholder="HM-SYNC:..." class="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:border-hmBlue"></textarea>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                  <button id="sync-cancel-btn" class="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">Hủy</button>
+                  <button id="sync-apply-btn" class="py-2.5 rounded-xl bg-hmOrange text-white text-xs font-bold">Gộp dữ liệu</button>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById('sync-cancel-btn').addEventListener('click', closeModal);
+          document.getElementById('sync-apply-btn').addEventListener('click', () => {
+            const raw = document.getElementById('sync-code-input').value;
+            try {
+              const data = decodeSyncCode(raw);
+              mergeImportedData(data);
+              closeModal();
+              showToast('Đã gộp dữ liệu cũ thành công!', 'success');
+              render();
+            } catch (err) {
+              showToast('Mã đồng bộ không hợp lệ, hãy kiểm tra lại.', 'warn');
+            }
+          });
+        });
+      }
+
+      const exportBtn = document.getElementById('export-backup-btn');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const payload = JSON.stringify(buildBackupPayload(), null, 2);
+          try {
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `phong-luyen-backup-${getTodayKey()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Đã tải xuống file sao lưu (.json)!', 'success');
+          } catch (e) {
+            showToast('Không thể tải file trên trình duyệt này.', 'warn');
+          }
+        });
+      }
+
+      const importBtn = document.getElementById('import-backup-btn');
+      const importFile = document.getElementById('import-backup-file');
+      if (importBtn && importFile) {
+        importBtn.addEventListener('click', () => importFile.click());
+        importFile.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result || '{}'));
+              mergeImportedData(data);
+              showToast('Đã gộp dữ liệu sao lưu thành công!', 'success');
+              render();
+            } catch (err) {
+              showToast('File sao lưu không hợp lệ.', 'warn');
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      document.querySelectorAll('.start-exam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const exam = getAllExams().find(e => e.id === btn.dataset.startExam);
+          if (exam) startExam(exam);
+        });
+      });
+
+      document.querySelectorAll('.del-custom-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.delCustom;
+          openConfirmModal({
+            title: 'Xóa đề tự nhập này?',
+            body: 'Đề này sẽ bị gỡ khỏi danh sách phòng luyện trên thiết bị của bạn.',
+            confirmText: 'Xóa đề',
+            confirmClass: 'bg-rose-600',
+            onConfirm: () => {
+              state.customExams = state.customExams.filter(e => e.id !== id);
+              savePersisted();
+              showToast('Đã xóa đề tự nhập.', 'info');
+              render();
+            }
+          });
+        });
+      });
+
+      document.querySelectorAll('.home-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.homeTab = btn.dataset.homeTab;
+          render();
+        });
+      });
+
+      // Import tab events
+      const impTitle = document.getElementById('imp-title');
+      const impCat = document.getElementById('imp-cat');
+      const impMins = document.getElementById('imp-mins');
+      const impRaw = document.getElementById('imp-raw');
+      if (impTitle) impTitle.addEventListener('input', e => { state.importTitle = e.target.value; });
+      if (impCat) impCat.addEventListener('change', e => { state.importCat = e.target.value; });
+      if (impMins) impMins.addEventListener('input', e => { state.importMins = e.target.value; });
+      if (impRaw) impRaw.addEventListener('input', e => { state.importRaw = e.target.value; });
+
+      const fillSampleBtn = document.getElementById('fill-sample-import-btn');
+      if (fillSampleBtn) {
+        fillSampleBtn.addEventListener('click', () => {
+          state.importTitle = 'Đề luyện HOCMAI tự nhập — Mẫu';
+          state.importCat = 'hsa';
+          state.importMins = '10';
+          state.importRaw = `Câu 1: Governments should ______ strict laws to curb plastic waste.\nA. enforce\nB. afford\nC. attend\nD. apply\nĐáp án: A\nGiải thích: Collocation "enforce strict laws" = thực thi luật nghiêm ngặt.\n\nCâu 2: Tính giá trị của biểu thức 3² + 4².\nĐiền đáp án: 25\nGiải thích: 9 + 16 = 25.`;
+          render();
+        });
+      }
+
+      const createImportBtn = document.getElementById('create-import-exam-btn');
+      if (createImportBtn) {
+        createImportBtn.addEventListener('click', () => {
+          const parsed = parsePastedExam(state.importRaw);
+          if (!parsed.length) {
+            showToast('Chưa nhận diện được câu hỏi. Hãy bấm "Điền mẫu thử" để xem đúng định dạng.', 'warn');
+            return;
+          }
+          const catMeta = {
+            'hsa': { badge: 'PAT HSA • TỰ NHẬP', color: 'bg-orange-100 text-hmOrangeDark', scale: 50 },
+            'hsa-toan': { badge: 'HSA TOÁN • TỰ NHẬP', color: 'bg-indigo-100 text-indigo-800', scale: 50 },
+            'hsa-van': { badge: 'HSA VĂN • TỰ NHẬP', color: 'bg-purple-100 text-purple-800', scale: 50 },
+            'thptqg': { badge: 'THPTQG • TỰ NHẬP', color: 'bg-blue-100 text-hmDark', scale: 10 }
+          }[state.importCat] || { badge: 'ĐỀ TỰ NHẬP', color: 'bg-blue-100 text-hmDark', scale: 10 };
+
+          const mins = Math.max(1, Math.min(120, Number(state.importMins) || 15));
+          const newExam = {
+            id: 'custom-' + Date.now(),
+            category: state.importCat,
+            badge: catMeta.badge,
+            badgeColor: catMeta.color,
+            title: (state.importTitle || '').trim() || `Đề tự nhập (${parsed.length} câu)`,
+            subtitle: `Đề bạn tự nạp • ${parsed.length} câu hỏi`,
+            durationSec: mins * 60,
+            scaleMax: catMeta.scale,
+            isCustom: true,
+            questions: parsed
+          };
+          state.customExams.unshift(newExam);
+          savePersisted();
+          state.importTitle = '';
+          state.importRaw = '';
+          state.homeTab = 'exams';
+          state.filterCat = 'all';
+          showToast(`Đã tạo thành công đề mới gồm ${parsed.length} câu!`, 'success');
+          render();
+        });
+      }
+
+      const clearBtn = document.getElementById('clear-history-btn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          openConfirmModal({
+            title: 'Xóa lịch sử & thống kê?',
+            body: 'Toàn bộ điểm số và biểu đồ chuyên đề yếu sẽ được đặt lại về ban đầu.',
+            confirmText: 'Xóa ngay',
+            confirmClass: 'bg-rose-600',
+            onConfirm: () => {
+              state.history = [];
+              state.sectionStats = {};
+              savePersisted();
+              showToast('Đã xóa lịch sử làm bài.', 'info');
+              render();
+            }
+          });
+        });
+      }
+
+      const practiceWrongBtn = document.getElementById('practice-wrong-btn');
+      if (practiceWrongBtn) {
+        practiceWrongBtn.addEventListener('click', startWrongPractice);
+      }
+    }
+
+    function bindExamEvents() {
+      const exam = state.activeExam;
+      const q = exam.questions[state.currentIndex];
+      const total = exam.questions.length;
+      const isPractice = state.examMode === 'practice';
+
+      document.getElementById('exit-exam-btn').addEventListener('click', () => {
+        openConfirmModal({
+          title: 'Thoát khỏi phòng thi?',
+          body: 'Tiến độ bài làm hiện tại sẽ không được lưu nếu bạn thoát ngay lúc này.',
+          confirmText: 'Thoát phòng',
+          confirmClass: 'bg-rose-600',
+          onConfirm: () => {
+            clearTimer();
+            state.view = 'home';
+            render();
+          }
+        });
+      });
+
+      const triggerSubmitConfirm = () => {
+        const answeredCount = exam.questions.filter(item => isQuestionAnswered(item, state.answers[item.id])).length;
+        const unanswered = total - answeredCount;
+        openConfirmModal({
+          title: 'Xác nhận nộp bài?',
+          body: unanswered > 0
+            ? `Bạn còn <strong>${unanswered} câu chưa trả lời</strong>. Bạn vẫn muốn nộp bài và xem điểm ngay chứ?`
+            : `Bạn đã hoàn thành toàn bộ <strong>${total}/${total} câu</strong>. Nộp bài để xem điểm và lời giải chi tiết?`,
+          confirmText: 'Nộp bài ngay',
+          confirmClass: 'bg-hmOrange',
+          onConfirm: submitExam
+        });
+      };
+
+      document.getElementById('submit-exam-btn').addEventListener('click', triggerSubmitConfirm);
+
+      document.getElementById('flag-q-btn').addEventListener('click', () => {
+        state.flags[q.id] = !state.flags[q.id];
+        render();
+      });
+
+      // Scratchpad events
+      document.getElementById('toggle-scratch-btn').addEventListener('click', () => {
+        state.scratchOpen = !state.scratchOpen;
+        render();
+      });
+      if (state.scratchOpen) {
+        if (state.scratchMode === 'draw') initScratchCanvas();
+        const drawTab = document.getElementById('scratch-mode-draw');
+        const noteTab = document.getElementById('scratch-mode-note');
+        const clearScratch = document.getElementById('scratch-clear-btn');
+        const noteInput = document.getElementById('scratch-note-input');
+        if (drawTab) drawTab.addEventListener('click', () => { state.scratchMode = 'draw'; render(); });
+        if (noteTab) noteTab.addEventListener('click', () => { state.scratchMode = 'note'; render(); });
+        if (noteInput) noteInput.addEventListener('input', (e) => { state.scratchNote = e.target.value; });
+        if (clearScratch) {
+          clearScratch.addEventListener('click', () => {
+            if (state.scratchMode === 'draw') {
+              const c = document.getElementById('scratch-canvas');
+              if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+            } else {
+              state.scratchNote = '';
+              render();
+            }
+          });
+        }
+      }
+
+      const togglePassage = document.getElementById('toggle-passage-btn');
+      if (togglePassage) {
+        togglePassage.addEventListener('click', () => {
+          state.passageCollapsed = !state.passageCollapsed;
+          render();
+        });
+      }
+
+      // Short answer input
+      const shortInput = document.getElementById('short-answer-input');
+      if (shortInput) {
+        shortInput.addEventListener('input', (e) => {
+          state.answers[q.id] = e.target.value;
+        });
+      }
+      const checkShortBtn = document.getElementById('check-short-btn');
+      if (checkShortBtn) {
+        checkShortBtn.addEventListener('click', () => {
+          if (!isQuestionAnswered(q, state.answers[q.id])) {
+            showToast('Hãy nhập đáp án trước khi kiểm tra nhé.', 'warn');
+            return;
+          }
+          state.checkedPractice[q.id] = true;
+          render();
+        });
+      }
+
+      // Font scale & Dark mode inside Exam
+      const fontBtn = document.getElementById('cycle-font-btn');
+      if (fontBtn) {
+        fontBtn.addEventListener('click', () => {
+          const order = ['md', 'lg', 'xl'];
+          state.fontScale = order[(order.indexOf(state.fontScale) + 1) % order.length];
+          savePersisted();
+          render();
+        });
+      }
+      const examDarkBtn = document.getElementById('exam-dark-btn');
+      if (examDarkBtn) {
+        examDarkBtn.addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          applyTheme();
+          savePersisted();
+          render();
+        });
+      }
+
+      // Touch swipe left/right to navigate questions
+      const swipeEl = document.getElementById('exam-swipe-area');
+      if (swipeEl) {
+        let sx = 0, sy = 0, ignoreSwipe = false;
+        swipeEl.addEventListener('touchstart', (e) => {
+          if (e.target.closest('canvas, input, textarea')) { ignoreSwipe = true; return; }
+          ignoreSwipe = false;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+        }, { passive: true });
+        swipeEl.addEventListener('touchend', (e) => {
+          if (ignoreSwipe || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (dx < 0 && state.currentIndex < total - 1) {
+              state.currentIndex += 1;
+              render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (dx > 0 && state.currentIndex > 0) {
+              state.currentIndex -= 1;
+              render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }
+        }, { passive: true });
+      }
+
+      // Multiple choice options (with optional Auto-Advance in Exam mode)
+      document.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.answers[q.id] = Number(btn.dataset.optIdx);
+          if (isPractice) state.checkedPractice[q.id] = true;
+          render();
+          if (!isPractice && state.autoAdvance && state.currentIndex < total - 1) {
+            const targetIdx = state.currentIndex + 1;
+            setTimeout(() => {
+              if (state.view === 'exam' && state.currentIndex === targetIdx - 1) {
+                state.currentIndex = targetIdx;
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }, 300);
+          }
+        });
+      });
+
+      // Eliminate option buttons
+      document.querySelectorAll('.elim-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.elimIdx);
+          if (!state.eliminated[q.id]) state.eliminated[q.id] = {};
+          state.eliminated[q.id][idx] = !state.eliminated[q.id][idx];
+          render();
+        });
+      });
+
+      document.getElementById('prev-q-btn').addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex -= 1;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      document.getElementById('next-q-btn').addEventListener('click', () => {
+        if (state.currentIndex < total - 1) {
+          state.currentIndex += 1;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          triggerSubmitConfirm();
+        }
+      });
+
+      document.getElementById('open-palette-btn').addEventListener('click', () => {
+        state.paletteOpen = !state.paletteOpen;
+        render();
+      });
+
+      const closePalette = document.getElementById('close-palette-btn');
+      if (closePalette) {
+        closePalette.addEventListener('click', () => {
+          state.paletteOpen = false;
+          render();
+        });
+      }
+
+      document.querySelectorAll('.jump-q-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentIndex = Number(btn.dataset.jumpIdx);
+          state.paletteOpen = false;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function bindResultEvents() {
+      const { exam, answers } = state.lastResult;
+
+      const goHomeFromResult = () => {
+        state.view = 'home';
+        state.homeTab = 'exams';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      document.getElementById('result-home-btn').addEventListener('click', goHomeFromResult);
+      document.getElementById('result-back-home-main').addEventListener('click', goHomeFromResult);
+      document.getElementById('result-back-home-bottom').addEventListener('click', goHomeFromResult);
+
+      document.getElementById('retry-same-btn').addEventListener('click', () => {
+        const baseExam = getAllExams().find(e => e.id === exam.id) || exam;
+        startExam(baseExam);
+      });
+
+      const retryWrongBtn = document.getElementById('retry-wrong-only-btn');
+      if (retryWrongBtn && !retryWrongBtn.disabled) {
+        retryWrongBtn.addEventListener('click', () => {
+          const wrongQs = exam.questions.filter(q => !isQuestionCorrect(q, answers[q.id]));
+          if (!wrongQs.length) return;
+          startExam({
+            id: 'retry-' + exam.id + '-' + Date.now(),
+            category: exam.category,
+            badge: 'LÀM LẠI CÂU SAI',
+            badgeColor: 'bg-rose-100 text-rose-700',
+            title: `Ôn ${wrongQs.length} câu sai — ${exam.badge}`,
+            subtitle: 'Tập trung xử lý các câu chưa đúng ở lần làm vừa rồi',
+            durationSec: Math.max(4 * 60, wrongQs.length * 60),
+            scaleMax: 10,
+            questions: wrongQs
+          });
+        });
+      }
+
+      document.querySelectorAll('.rev-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.reviewFilter = btn.dataset.revFilter;
+          render();
+        });
+      });
+    }
+
+    // Init
+    applyTheme();
+    render();
+  </script>
+</body>
+</html>
